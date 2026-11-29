@@ -65,7 +65,7 @@ Ceremonia i przyjęcie są dodawane automatycznie z ustawień wesela. Administra
 
 ### FAQ
 
-Pytania i odpowiedzi są rozwijane i podzielone na pięć grup:
+Pytania i odpowiedzi są rozwijane i podzielone na pięć grup. Administrator zarządza wpisami, ich kolejnością i treścią w panelu. Wszystkie pytania i odpowiedzi są widoczne natychmiast po zapisaniu:
 
 - Dojazd i logistyka.
 - Ślub i potwierdzenie obecności.
@@ -79,7 +79,7 @@ Odpowiedzi z mockupu zawierają warianty i placeholdery. Przed publikacją nale�
 
 Tabela `wedding_settings` przechowuje podstawowe dane oraz terminy zamknięcia zgłoszeń. Daty w formularzach podawane są w strefie Europe/Warsaw i zapisywane w UTC. Termin zamknięcia jest momentem, od którego zgłoszenia nie są już przyjmowane. Wartości w bazie są źródłem prawdy po inicjalizacji.
 
-Panel administratora dostępny po zalogowaniu umożliwia edycję podstawowych ustawień, przegląd propozycji piosenek i pobranie ich jako CSV oraz przegląd, publikowanie i cofanie publikacji propozycji zabaw. Usuwanie ani edycja zgłoszeń nie są dostępne, podobnie jak automatyczne przekazanie piosenek DJ-owi. Panel pozwala też zarządzać osią historii pary i menu weselnym z własnymi kategoriami oraz kolejnością dań. Zarządzanie pozostałą treścią powstanie w kolejnych etapach. Nie ma publicznej rejestracji ani domyślnego konta administratora.
+Panel administratora dostępny po zalogowaniu umożliwia edycję podstawowych ustawień, przegląd propozycji piosenek i pobranie ich jako CSV oraz przegląd, publikowanie i cofanie publikacji propozycji zabaw. Panel pozwala także zarządzać FAQ. Usuwanie ani edycja zgłoszeń nie są dostępne, podobnie jak automatyczne przekazanie piosenek DJ-owi. Panel pozwala też zarządzać osią historii pary i menu weselnym z własnymi kategoriami oraz kolejnością dań. Zarządzanie pozostałą treścią powstanie w kolejnych etapach. Nie ma publicznej rejestracji ani domyślnego konta administratora.
 
 ## Konfiguracja przed wdrożeniem
 
@@ -95,7 +95,7 @@ Sekrety, hasła i konfiguracja połączeń należą do środowiska produkcyjnego
 ## Do uzupełnienia
 
 - Opcjonalne adresy i linki do map dla miejsc wybranych przez administratora.
-- Planowane zarządzanie FAQ.
+- Przegląd i uzupełnienie treści FAQ po zatwierdzeniu odpowiedzi przez parę.
 - Konfiguracja dostępności zdjęć oraz szczegóły ich integracji i przechowywania.
 - Konfiguracja środowiska produkcyjnego.
 

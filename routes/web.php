@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminFaqController;
 use App\Http\Controllers\AdminGameSuggestionController;
 use App\Http\Controllers\AdminMenuController;
 use App\Http\Controllers\AdminScheduleEventController;
@@ -51,4 +52,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/schedule/{event}', [AdminScheduleEventController::class, 'update'])->whereNumber('event')->name('admin.schedule.update');
     Route::get('/admin/schedule/{event}/delete', [AdminScheduleEventController::class, 'confirmDelete'])->whereNumber('event')->name('admin.schedule.delete');
     Route::delete('/admin/schedule/{event}', [AdminScheduleEventController::class, 'destroy'])->whereNumber('event')->name('admin.schedule.destroy');
+    Route::get('/admin/faq', [AdminFaqController::class, 'index'])->name('admin.faq.index');
+    Route::post('/admin/faq', [AdminFaqController::class, 'store'])->name('admin.faq.store');
+    Route::put('/admin/faq/{item}', [AdminFaqController::class, 'update'])->whereNumber('item')->name('admin.faq.update');
+    Route::get('/admin/faq/{item}/delete', [AdminFaqController::class, 'confirmDelete'])->whereNumber('item')->name('admin.faq.delete');
+    Route::delete('/admin/faq/{item}', [AdminFaqController::class, 'destroy'])->whereNumber('item')->name('admin.faq.destroy');
+    Route::patch('/admin/faq/{item}/{direction}', [AdminFaqController::class, 'move'])->whereNumber('item')->whereIn('direction', ['up', 'down'])->name('admin.faq.move');
 });

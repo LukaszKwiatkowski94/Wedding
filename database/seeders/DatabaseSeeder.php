@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        $this->call(MenuSeeder::class);
+        $this->call([
+            MenuSeeder::class,
+            FaqSeeder::class,
+        ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WeddingData;
+use App\Models\FaqGroup;
 use App\Models\GameSuggestion;
 use App\Models\MenuCategory;
 use App\Models\ScheduleEvent;
@@ -30,8 +31,9 @@ class WeddingController extends Controller
         $timeline = $this->timeline($settings);
         $menuCategories = MenuCategory::query()->with(['items'])->orderBy('position')->orderBy('id')->get();
         $schedule = $this->schedule($settings);
+        $faqGroups = FaqGroup::query()->with(['items'])->orderBy('position')->orderBy('id')->get();
 
-        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories', 'schedule'));
+        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories', 'schedule', 'faqGroups'));
     }
 
     public function edit(Request $request)

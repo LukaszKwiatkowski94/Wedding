@@ -1043,6 +1043,107 @@ footer {
     overflow-wrap: anywhere;
 }
 
+.faq-section {
+    padding: 96px 24px;
+    background: #fff;
+    color: var(--forest-deep);
+}
+
+.faq-inner {
+    width: min(100%, 760px);
+    margin: 0 auto;
+}
+
+.faq-section h2 {
+    margin: 16px 0 48px;
+    font-family: var(--serif);
+    font-size: 48px;
+    font-weight: 400;
+}
+
+.faq-group+.faq-group {
+    margin-top: 42px;
+}
+
+.faq-group h3 {
+    margin: 0 0 12px;
+    color: var(--forest);
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 400;
+}
+
+.faq-item {
+    border-top: 1px solid #c9d6cd;
+    overflow-wrap: anywhere;
+}
+
+.faq-item:last-child {
+    border-bottom: 1px solid #c9d6cd;
+}
+
+.faq-item summary {
+    padding: 18px 2px;
+    cursor: pointer;
+    font-family: var(--serif);
+    font-size: 21px;
+}
+
+.faq-item summary:focus-visible {
+    outline: 3px solid var(--coral);
+    outline-offset: 3px;
+}
+
+.faq-item p {
+    margin: 0;
+    padding: 0 2px 20px;
+    color: var(--muted);
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.faq-empty {
+    margin: 0;
+    border-top: 1px solid #c9d6cd;
+    border-bottom: 1px solid #c9d6cd;
+    padding: 24px 0;
+    font-family: var(--serif);
+    font-size: 26px;
+}
+
+.faq-admin-group {
+    border-top: 1px solid #c9d6cd;
+    padding: 24px 0;
+}
+
+.faq-admin-group h2 {
+    margin: 0 0 18px;
+}
+
+.faq-admin-item,
+.faq-admin-add {
+    max-width: 720px;
+}
+
+.faq-admin-item {
+    border-top: 1px solid #e0e7e2;
+    padding: 18px 0;
+}
+
+.faq-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.faq-delete-link {
+    display: inline-block;
+    color: var(--forest);
+    font-size: 14px;
+    text-underline-offset: 4px;
+}
+
 @keyframes arrive {
     from {
         opacity: 0;
@@ -1081,6 +1182,24 @@ footer {
 }
 
 @media (max-width: 640px) {
+    .faq-section {
+        padding: 70px 24px;
+    }
+
+    .faq-section h2 {
+        margin-bottom: 36px;
+        font-size: 36px;
+    }
+
+    .faq-group h3 {
+        font-size: 23px;
+    }
+
+    .faq-item summary {
+        padding: 16px 2px;
+        font-size: 19px;
+    }
+
     .schedule-section {
         padding: 70px 24px;
     }
