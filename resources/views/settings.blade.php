@@ -19,6 +19,7 @@
                 <a class="admin-home" href="{{ route('admin.menu.index') }}">Menu weselne</a>
                 <a class="admin-home" href="{{ route('admin.schedule.index') }}">Harmonogram dnia</a>
                 <a class="admin-home" href="{{ route('admin.faq.index') }}">Pytania i odpowiedzi</a>
+                <a class="admin-home" href="{{ route('admin.photos.index') }}">Zdjęcia gości</a>
             </div>
             <form action="{{ route('logout') }}" method="post">@csrf<button class="secondary" type="submit">Wyloguj</button></form>
         </div>

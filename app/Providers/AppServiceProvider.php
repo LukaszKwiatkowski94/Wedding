@@ -24,5 +24,6 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('song-suggestions', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('game-suggestions', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+        RateLimiter::for('photo-uploads', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
     }
 }

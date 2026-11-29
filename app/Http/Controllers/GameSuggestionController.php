@@ -48,9 +48,9 @@ class GameSuggestionController extends Controller
             return redirect()->route('setup.create');
         }
         if ($result === 'invalid') {
-            return redirect(route('home', absolute: false).'#zabawy')->withErrors($validator, 'games')->withInput();
+            return redirect(route('home', absolute: false).'#games')->withErrors($validator, 'games')->withInput();
         }
 
-        return redirect(route('home', absolute: false).'#zabawy')->with('game_status', $result);
+        return redirect(route('home', absolute: false).'#games')->with('game_status', $result);
     }
 }

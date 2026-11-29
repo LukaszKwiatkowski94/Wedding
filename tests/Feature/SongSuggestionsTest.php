@@ -36,8 +36,8 @@ class SongSuggestionsTest extends TestCase
         $this->travelTo(now()->parse('2027-06-20 20:59:59 UTC'));
         $data = ['title' => 'Piosenka', 'artist' => 'Wykonawca'];
 
-        $this->post('/songs', $data)->assertRedirect('/#piosenki')->assertSessionHas('song_status', 'saved');
-        $this->post('/songs', $data)->assertRedirect('/#piosenki');
+        $this->post('/songs', $data)->assertRedirect('/#songs')->assertSessionHas('song_status', 'saved');
+        $this->post('/songs', $data)->assertRedirect('/#songs');
         $this->assertDatabaseCount('song_suggestions', 2);
     }
 
@@ -47,7 +47,7 @@ class SongSuggestionsTest extends TestCase
         $this->travelTo(now()->parse('2027-06-20 21:00:00 UTC'));
         $data = ['title' => 'Piosenka', 'artist' => 'Wykonawca'];
 
-        $this->post('/songs', $data)->assertRedirect('/#piosenki')->assertSessionHas('song_status', 'closed');
+        $this->post('/songs', $data)->assertRedirect('/#songs')->assertSessionHas('song_status', 'closed');
         $settings->update(['songs_close_at' => '2027-06-20 22:00:00']);
         $this->post('/songs', $data)->assertSessionHas('song_status', 'saved');
         $this->travelTo(now()->parse('2027-06-20 22:00:01 UTC'));
@@ -60,7 +60,7 @@ class SongSuggestionsTest extends TestCase
         $this->configureWedding();
         $this->travelTo(now()->parse('2027-06-20 20:00:00 UTC'));
         $this->post('/songs', ['title' => '', 'artist' => str_repeat('a', 256), 'guest_name' => str_repeat('a', 101), 'comment' => str_repeat('a', 2001)])
-            ->assertRedirect('/#piosenki')->assertSessionHasErrorsIn('songs', ['title', 'artist', 'guest_name', 'comment']);
+            ->assertRedirect('/#songs')->assertSessionHasErrorsIn('songs', ['title', 'artist', 'guest_name', 'comment']);
         $this->assertDatabaseCount('song_suggestions', 0);
     }
 
@@ -78,7 +78,7 @@ class SongSuggestionsTest extends TestCase
         $this->configureWedding();
         $this->travelTo(now()->parse('2027-06-20 20:59:59 UTC'));
         $this->get('/')->assertSee('Zgłoszenia otwarte')->assertSee('Wyślij propozycję');
-        $this->post('/songs', ['title' => 'Tytuł', 'artist' => 'Wykonawca'])->assertRedirect('/#piosenki');
+        $this->post('/songs', ['title' => 'Tytuł', 'artist' => 'Wykonawca'])->assertRedirect('/#songs');
         $this->get('/')->assertSee('Twoja propozycja trafiła do nas.');
         $this->travelTo(now()->parse('2027-06-20 21:00:00 UTC'));
         $this->get('/')->assertSee('Zgłoszenia zamknięte')->assertDontSee('Wyślij propozycję');

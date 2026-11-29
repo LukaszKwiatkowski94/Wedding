@@ -32,8 +32,9 @@ class WeddingController extends Controller
         $menuCategories = MenuCategory::query()->with(['items'])->orderBy('position')->orderBy('id')->get();
         $schedule = $this->schedule($settings);
         $faqGroups = FaqGroup::query()->with(['items'])->orderBy('position')->orderBy('id')->get();
+        $photosOpen = $this->photosOpen($settings);
 
-        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories', 'schedule', 'faqGroups'));
+        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories', 'schedule', 'faqGroups', 'photosOpen'));
     }
 
     public function edit(Request $request)
@@ -51,6 +52,20 @@ class WeddingController extends Controller
         $settings->update(WeddingData::validate($request));
 
         return redirect()->route('settings.edit')->with('status', 'Ustawienia zostały zapisane.');
+    }
+
+    private function photosOpen(WeddingSettings $settings): bool
+    {
+        if (! $settings->photos_open_on || ! $settings->photos_close_on) {
+            return false;
+        }
+
+        $timezone = config('wedding.timezone');
+        $today = now($timezone)->startOfDay();
+        $open = $settings->photos_open_on->setTimezone($timezone)->startOfDay();
+        $close = $settings->photos_close_on->setTimezone($timezone)->endOfDay();
+
+        return $today->greaterThanOrEqualTo($open) && $today->lessThanOrEqualTo($close);
     }
 
     private function schedule(WeddingSettings $settings): Collection

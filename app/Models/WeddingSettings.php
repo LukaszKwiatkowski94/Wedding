@@ -21,6 +21,8 @@ class WeddingSettings extends Model
             'reception_at' => 'immutable_datetime',
             'songs_close_at' => 'immutable_datetime',
             'games_close_at' => 'immutable_datetime',
+            'photos_open_on' => 'immutable_date',
+            'photos_close_on' => 'immutable_date',
         ];
     }
 }

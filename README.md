@@ -35,6 +35,9 @@ Termin zamknięcia ustawia administrator. Do tego momentu formularz jest widoczn
 
 ### Zdjęcia
 
+Pliki są przesyłane na serwer aplikacji do prywatnego storage i są dostępne administratorowi w panelu do podglądu, pobrania i usunięcia. Publiczna galeria nie jest tworzona. Administrator ustawia w ustawieniach pierwszy i ostatni dzień przesyłania; oba dni są włączone.
+
+
 Przed datą i godziną wesela zapisaną w ustawieniach sekcja pokazuje aparat oraz informację, że galeria i przesyłanie zdjęć będą dostępne od dnia wesela. Przycisk w menu jest szary.
 
 Od ustawionego momentu przesyłanie włącza się automatycznie, a przycisk staje się zielony. Goście będą mogli wybrać wiele zdjęć, obejrzeć podgląd przed wysłaniem, opcjonalnie podać imię autora, obserwować postęp i otrzymać potwierdzenie. Nie będą potrzebowali konta Microsoft.

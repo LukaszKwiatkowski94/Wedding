@@ -35,11 +35,11 @@ class GameSuggestionsTest extends TestCase
         $this->configureWedding();
         $this->travelTo(now()->parse('2027-06-19 20:59:59 UTC'));
         $data = ['name' => 'Zabawa', 'description' => 'Zasady'];
-        $this->post('/games', $data)->assertRedirect('/#zabawy')->assertSessionHas('game_status', 'saved');
+        $this->post('/games', $data)->assertRedirect('/#games')->assertSessionHas('game_status', 'saved');
         $this->assertDatabaseHas('game_suggestions', ['name' => 'Zabawa', 'published_at' => null]);
 
         $this->travelTo(now()->parse('2027-06-19 21:00:00 UTC'));
-        $this->post('/games', $data)->assertRedirect('/#zabawy')->assertSessionHas('game_status', 'closed');
+        $this->post('/games', $data)->assertRedirect('/#games')->assertSessionHas('game_status', 'closed');
         $this->assertDatabaseCount('game_suggestions', 1);
     }
 
@@ -72,7 +72,7 @@ class GameSuggestionsTest extends TestCase
         $this->configureWedding();
         $this->travelTo(now()->parse('2027-06-19 20:00:00 UTC'));
         $this->post('/games', ['name' => '', 'description' => str_repeat('a', 5001), 'guest_name' => str_repeat('a', 101)])
-            ->assertRedirect('/#zabawy')->assertSessionHasErrorsIn('games', ['name', 'description', 'guest_name']);
+            ->assertRedirect('/#games')->assertSessionHasErrorsIn('games', ['name', 'description', 'guest_name']);
         $this->post('/games', ['name' => str_repeat('a', 256), 'description' => ''])
             ->assertSessionHasErrorsIn('games', ['name', 'description']);
         $this->post('/games', ['name' => 'Zabawa', 'description' => 'Zasady'])->assertSessionHas('game_status', 'saved');

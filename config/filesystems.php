@@ -38,6 +38,14 @@ return [
             'report' => false,
         ],
 
+        'wedding-photos' => [
+            'driver' => 'local',
+            'root' => storage_path('app/wedding-photos'),
+            'serve' => false,
+            'throw' => true,
+            'visibility' => 'private',
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
