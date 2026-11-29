@@ -61,7 +61,7 @@ Administrator tworzy własne kategorie menu i dodaje do nich pozycje. Dla katego
 
 ### Harmonogram dnia
 
-Planowana pionowa oś czasu przedstawi ceremonię i przyjęcie na podstawie ustawień oraz pozostałe punkty dnia. Godziny dodatkowych punktów, takich jak pierwszy taniec, tort i oczepiny, będzie można później uzupełnić. Zarządzanie harmonogramem nie zostało jeszcze wdrożone.
+Ceremonia i przyjęcie są dodawane automatycznie z ustawień wesela. Administrator może dodać, edytować i usunąć dodatkowe punkty dnia z datą, godziną, opcjonalnym miejscem i opisem. Punkty są pokazane w kolejności chronologicznej, a godziny prezentowane są w strefie Europe/Warsaw.
 
 ### FAQ
 
@@ -95,7 +95,7 @@ Sekrety, hasła i konfiguracja połączeń należą do środowiska produkcyjnego
 ## Do uzupełnienia
 
 - Opcjonalne adresy i linki do map dla miejsc wybranych przez administratora.
-- Planowane zarządzanie harmonogramem i FAQ.
+- Planowane zarządzanie FAQ.
 - Konfiguracja dostępności zdjęć oraz szczegóły ich integracji i przechowywania.
 - Konfiguracja środowiska produkcyjnego.
 

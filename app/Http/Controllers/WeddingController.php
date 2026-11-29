@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\WeddingData;
 use App\Models\GameSuggestion;
 use App\Models\MenuCategory;
+use App\Models\ScheduleEvent;
 use App\Models\TimelineEvent;
 use App\Models\User;
 use App\Models\WeddingSettings;
@@ -28,8 +29,9 @@ class WeddingController extends Controller
         $games = GameSuggestion::query()->whereNotNull('published_at')->orderBy('published_at')->orderBy('id')->get();
         $timeline = $this->timeline($settings);
         $menuCategories = MenuCategory::query()->with(['items'])->orderBy('position')->orderBy('id')->get();
+        $schedule = $this->schedule($settings);
 
-        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories'));
+        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories', 'schedule'));
     }
 
     public function edit(Request $request)
@@ -47,6 +49,45 @@ class WeddingController extends Controller
         $settings->update(WeddingData::validate($request));
 
         return redirect()->route('settings.edit')->with('status', 'Ustawienia zostały zapisane.');
+    }
+
+    private function schedule(WeddingSettings $settings): Collection
+    {
+        $timezone = config('wedding.timezone');
+        $items = ScheduleEvent::query()->orderBy('starts_at')->orderBy('id')->get()->map(function (ScheduleEvent $event) use ($timezone) {
+            $local = $event->starts_at->setTimezone($timezone);
+
+            return [
+                'timestamp' => $local->format('Y-m-d H:i'),
+                'time' => $local->locale('pl')->translatedFormat('H:i'),
+                'title' => $event->title,
+                'location' => $event->location,
+                'description' => $event->description,
+                'automatic' => false,
+                'id' => $event->id,
+            ];
+        });
+
+        $ceremony = $settings->ceremony_at->setTimezone($timezone);
+        $reception = $settings->reception_at->setTimezone($timezone);
+
+        return $items->push([
+            'timestamp' => $ceremony->format('Y-m-d H:i'),
+            'time' => $ceremony->locale('pl')->translatedFormat('H:i'),
+            'title' => 'Ceremonia ślubna',
+            'location' => $settings->ceremony_venue,
+            'description' => null,
+            'automatic' => true,
+            'id' => -2,
+        ], [
+            'timestamp' => $reception->format('Y-m-d H:i'),
+            'time' => $reception->locale('pl')->translatedFormat('H:i'),
+            'title' => 'Przyjęcie weselne',
+            'location' => $settings->reception_venue,
+            'description' => null,
+            'automatic' => true,
+            'id' => -1,
+        ])->sortBy([['timestamp', 'asc'], ['automatic', 'asc'], ['id', 'asc']])->values();
     }
 
     private function timeline(WeddingSettings $settings): Collection

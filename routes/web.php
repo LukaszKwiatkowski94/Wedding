@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminGameSuggestionController;
 use App\Http\Controllers\AdminMenuController;
+use App\Http\Controllers\AdminScheduleEventController;
 use App\Http\Controllers\AdminSongSuggestionController;
 use App\Http\Controllers\AdminTimelineEventController;
 use App\Http\Controllers\GameSuggestionController;
@@ -43,4 +44,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/menu/items/{item}', [AdminMenuController::class, 'updateItem'])->whereNumber('item')->name('admin.menu.items.update');
     Route::delete('/admin/menu/items/{item}', [AdminMenuController::class, 'destroyItem'])->whereNumber('item')->name('admin.menu.items.destroy');
     Route::patch('/admin/menu/items/{item}/{direction}', [AdminMenuController::class, 'moveItem'])->whereNumber('item')->whereIn('direction', ['up', 'down'])->name('admin.menu.items.move');
+    Route::get('/admin/schedule', [AdminScheduleEventController::class, 'index'])->name('admin.schedule.index');
+    Route::get('/admin/schedule/create', [AdminScheduleEventController::class, 'create'])->name('admin.schedule.create');
+    Route::post('/admin/schedule', [AdminScheduleEventController::class, 'store'])->name('admin.schedule.store');
+    Route::get('/admin/schedule/{event}/edit', [AdminScheduleEventController::class, 'edit'])->whereNumber('event')->name('admin.schedule.edit');
+    Route::put('/admin/schedule/{event}', [AdminScheduleEventController::class, 'update'])->whereNumber('event')->name('admin.schedule.update');
+    Route::get('/admin/schedule/{event}/delete', [AdminScheduleEventController::class, 'confirmDelete'])->whereNumber('event')->name('admin.schedule.delete');
+    Route::delete('/admin/schedule/{event}', [AdminScheduleEventController::class, 'destroy'])->whereNumber('event')->name('admin.schedule.destroy');
 });

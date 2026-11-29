@@ -10,6 +10,7 @@
 <body>
     <nav class="site-nav" aria-label="Nawigacja główna">
         <a class="site-brand" href="#">{{ $settings->first_name }} <span>&amp;</span> {{ $settings->second_name }}</a>
+        <div class="site-nav-links"><a href="#menu">Menu</a><a href="#harmonogram">Harmonogram</a></div>
         <a class="song-nav {{ $songsOpen ? 'is-open' : 'is-closed' }}" href="#piosenki">
             <span>Zaproponuj piosenkę</span><small>{{ $songsOpen ? 'Zgłoszenia otwarte' : 'Zgłoszenia zamknięte' }}</small>
         </a>
@@ -126,6 +127,24 @@
                     @endforeach
                 </div>
                 @endif
+            </div>
+        </section>
+        <section class="schedule-section" id="harmonogram" aria-labelledby="schedule-title">
+            <div class="schedule-inner">
+                <p class="section-label">Przebieg wesela</p>
+                <h2 id="schedule-title">Harmonogram dnia</h2>
+                <ol class="schedule-list">
+                    @foreach ($schedule as $entry)
+                    <li class="schedule-item{{ $entry['automatic'] ? ' is-automatic' : '' }}">
+                        <time datetime="{{ str_replace(' ', 'T', $entry['timestamp']) }}">{{ $entry['time'] }}</time>
+                        <div>
+                            <h3>{{ $entry['title'] }}</h3>
+                            @if ($entry['location'])<p class="schedule-location">{{ $entry['location'] }}</p>@endif
+                            @if ($entry['description'])<p class="schedule-description">{{ $entry['description'] }}</p>@endif
+                        </div>
+                    </li>
+                    @endforeach
+                </ol>
             </div>
         </section>
         <section class="timeline-section" id="historia" aria-labelledby="timeline-title">
