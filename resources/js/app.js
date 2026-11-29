@@ -1,3 +1,22 @@
+const menuToggle = document.querySelector('.menu-toggle');
+const menuLinks = document.querySelector('#site-nav-links');
+
+if (menuToggle && menuLinks) {
+    menuToggle.addEventListener('click', () => {
+        const isOpen = menuLinks.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        menuToggle.setAttribute('aria-label', isOpen ? 'Zamknij menu' : 'Otwórz menu');
+    });
+
+    menuLinks.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+            menuLinks.classList.remove('is-open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.setAttribute('aria-label', 'Otwórz menu');
+        });
+    });
+}
+
 const photoInput = document.querySelector('#photo-files');
 const photoPreviews = document.querySelector('#photo-previews');
 

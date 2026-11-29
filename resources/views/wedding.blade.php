@@ -4,13 +4,23 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $settings->first_name }} i {{ $settings->second_name }}</title>@vite('resources/css/app.css')
+    <title>{{ $settings->first_name }} i {{ $settings->second_name }}</title>@vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body>
     <nav class="site-nav" aria-label="Nawigacja główna">
         <a class="site-brand" href="#">{{ $settings->first_name }} <span>&amp;</span> {{ $settings->second_name }}</a>
-        <div class="site-nav-links"><a href="#photos">Zdjęcia</a><a href="#menu">Menu</a><a href="#schedule">Harmonogram</a><a href="#faq">FAQ</a></div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav-links" aria-label="Otwórz menu"><span></span><span></span><span></span></button>
+        <div class="site-nav-links" id="site-nav-links">
+            <a href="#details">Szczegóły</a>
+            <a href="#schedule">Harmonogram</a>
+            <a href="#photos">Zdjęcia</a>
+            <a href="#songs">Piosenki</a>
+            <a href="#games">Zabawy</a>
+            <a href="#menu">Menu</a>
+            <a href="#timeline">Historia</a>
+            <a href="#faq">FAQ</a>
+        </div>
         <a class="song-nav {{ $songsOpen ? 'is-open' : 'is-closed' }}" href="#songs">
             <span>Zaproponuj piosenkę</span><small>{{ $songsOpen ? 'Zgłoszenia otwarte' : 'Zgłoszenia zamknięte' }}</small>
         </a>
@@ -40,19 +50,52 @@
                 </div>
             </div>
         </section>
-        <section class="timeline-section" id="timeline" aria-labelledby="timeline-title">
-            <div class="timeline-inner">
-                <p class="section-label">Nasza historia</p>
-                <h2 id="timeline-title">Najważniejsze chwile</h2>
-                <ol class="timeline" style="--timeline-count: {{ max(count($timeline), 1) }}">
-                    @foreach ($timeline as $entry)
-                    <li class="timeline-item{{ $entry['is_wedding'] ? ' is-wedding' : '' }}">
-                        <time datetime="{{ $entry['date'] }}">{{ $entry['label'] }}</time>
-                        <h3>{{ $entry['title'] }}</h3>
-                        @if ($entry['description'])<p>{{ $entry['description'] }}</p>@endif
+        <section class="schedule-section" id="schedule" aria-labelledby="schedule-title">
+            <div class="schedule-inner">
+                <p class="section-label">Przebieg wesela</p>
+                <h2 id="schedule-title">Harmonogram dnia</h2>
+                <ol class="schedule-list">
+                    @foreach ($schedule as $entry)
+                    <li class="schedule-item{{ $entry['automatic'] ? ' is-automatic' : '' }}">
+                        <time datetime="{{ str_replace(' ', 'T', $entry['timestamp']) }}">{{ $entry['time'] }}</time>
+                        <div>
+                            <h3>{{ $entry['title'] }}</h3>
+                            @if ($entry['location'])<p class="schedule-location">{{ $entry['location'] }}</p>@endif
+                            @if ($entry['description'])<p class="schedule-description">{{ $entry['description'] }}</p>@endif
+                        </div>
                     </li>
                     @endforeach
                 </ol>
+            </div>
+        </section>
+        <section class="photos-section" id="photos" aria-labelledby="photos-title">
+            <div class="photos-inner">
+                <p class="section-label">Zdjęcia z wesela</p>
+                <h2 id="photos-title">Podzielcie się chwilami</h2>
+                @if (session('photo_status') === 'saved')
+                <p class="photo-notice" role="status">Dziękujemy! Przesłano {{ session('photo_count') }} zdjęć.</p>
+                @elseif (session('photo_status') === 'closed')
+                <p class="photo-notice" role="status">Przesyłanie zdjęć jest teraz zamknięte.</p>
+                @endif
+                @if ($photosOpen)
+                <p class="photos-intro">Możesz przesłać zdjęcia od {{ $settings->photos_open_on->locale('pl')->translatedFormat('j F Y') }} do {{ $settings->photos_close_on->locale('pl')->translatedFormat('j F Y') }} włącznie.</p>
+                @if ($errors->has('photos'))<p class="photo-error" role="alert">{{ $errors->first('photos') }}</p>@endif
+                <form class="photo-form" method="post" action="{{ route('photos.store') }}" enctype="multipart/form-data">
+                    @csrf
+                    <label for="photo-author">Imię <span>(opcjonalnie)</span><input id="photo-author" name="guest_name" value="{{ old('guest_name') }}" maxlength="100"></label>
+                    <label for="photo-files">Zdjęcia <span>(JPG, PNG lub WebP, maks. 20)</span><input id="photo-files" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label>
+                    <div id="photo-previews" class="photo-previews" aria-live="polite"></div>
+                    <button type="submit">Wyślij zdjęcia</button>
+                </form>
+                @else
+                <p class="photos-closed" role="status">
+                    @if ($settings->photos_open_on && $settings->photos_close_on)
+                    Przesyłanie zdjęć będzie dostępne od {{ $settings->photos_open_on->locale('pl')->translatedFormat('j F Y') }} do {{ $settings->photos_close_on->locale('pl')->translatedFormat('j F Y') }} włącznie.
+                    @else
+                    Termin przesyłania zdjęć nie został jeszcze ustawiony.
+                    @endif
+                </p>
+                @endif
             </div>
         </section>
         <section class="song-section" id="songs" aria-labelledby="songs-title">
@@ -106,7 +149,7 @@
                 <div class="game-list">
                     @if ($games->isEmpty())
                     <h3>Zabawy na weselu</h3>
-                    <p>Wkrótce podamy, jakie zabawy nas czekają.</p>
+                    <p>Wkrótce podamy, jakie zabawy was czekają.</p>
                     @else
                     <h3>Lista zabaw</h3>
                     @foreach ($games as $game)
@@ -117,36 +160,6 @@
                     @endforeach
                     @endif
                 </div>
-            </div>
-        </section>
-        <section class="photos-section" id="photos" aria-labelledby="photos-title">
-            <div class="photos-inner">
-                <p class="section-label">Zdjęcia z wesela</p>
-                <h2 id="photos-title">Podzielcie się chwilami</h2>
-                @if (session('photo_status') === 'saved')
-                <p class="photo-notice" role="status">Dziękujemy! Przesłano {{ session('photo_count') }} zdjęć.</p>
-                @elseif (session('photo_status') === 'closed')
-                <p class="photo-notice" role="status">Przesyłanie zdjęć jest teraz zamknięte.</p>
-                @endif
-                @if ($photosOpen)
-                <p class="photos-intro">Możesz przesłać zdjęcia od {{ $settings->photos_open_on->locale('pl')->translatedFormat('j F Y') }} do {{ $settings->photos_close_on->locale('pl')->translatedFormat('j F Y') }} włącznie.</p>
-                @if ($errors->has('photos'))<p class="photo-error" role="alert">{{ $errors->first('photos') }}</p>@endif
-                <form class="photo-form" method="post" action="{{ route('photos.store') }}" enctype="multipart/form-data">
-                    @csrf
-                    <label for="photo-author">Imię <span>(opcjonalnie)</span><input id="photo-author" name="guest_name" value="{{ old('guest_name') }}" maxlength="100"></label>
-                    <label for="photo-files">Zdjęcia <span>(JPG, PNG lub WebP, maks. 20)</span><input id="photo-files" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label>
-                    <div id="photo-previews" class="photo-previews" aria-live="polite"></div>
-                    <button type="submit">Wyślij zdjęcia</button>
-                </form>
-                @else
-                <p class="photos-closed" role="status">
-                    @if ($settings->photos_open_on && $settings->photos_close_on)
-                    Przesyłanie zdjęć będzie dostępne od {{ $settings->photos_open_on->locale('pl')->translatedFormat('j F Y') }} do {{ $settings->photos_close_on->locale('pl')->translatedFormat('j F Y') }} włącznie.
-                    @else
-                    Termin przesyłania zdjęć nie został jeszcze ustawiony.
-                    @endif
-                </p>
-                @endif
             </div>
         </section>
         <section class="menu-section" id="menu" aria-labelledby="menu-title">
@@ -174,19 +187,16 @@
                 @endif
             </div>
         </section>
-        <section class="schedule-section" id="schedule" aria-labelledby="schedule-title">
-            <div class="schedule-inner">
-                <p class="section-label">Przebieg wesela</p>
-                <h2 id="schedule-title">Harmonogram dnia</h2>
-                <ol class="schedule-list">
-                    @foreach ($schedule as $entry)
-                    <li class="schedule-item{{ $entry['automatic'] ? ' is-automatic' : '' }}">
-                        <time datetime="{{ str_replace(' ', 'T', $entry['timestamp']) }}">{{ $entry['time'] }}</time>
-                        <div>
-                            <h3>{{ $entry['title'] }}</h3>
-                            @if ($entry['location'])<p class="schedule-location">{{ $entry['location'] }}</p>@endif
-                            @if ($entry['description'])<p class="schedule-description">{{ $entry['description'] }}</p>@endif
-                        </div>
+        <section class="timeline-section" id="timeline" aria-labelledby="timeline-title">
+            <div class="timeline-inner">
+                <p class="section-label">Nasza historia</p>
+                <h2 id="timeline-title">Najważniejsze chwile</h2>
+                <ol class="timeline" style="--timeline-count: {{ max(count($timeline), 1) }}">
+                    @foreach ($timeline as $entry)
+                    <li class="timeline-item{{ $entry['is_wedding'] ? ' is-wedding' : '' }}">
+                        <time datetime="{{ $entry['date'] }}">{{ $entry['label'] }}</time>
+                        <h3>{{ $entry['title'] }}</h3>
+                        @if ($entry['description'])<p>{{ $entry['description'] }}</p>@endif
                     </li>
                     @endforeach
                 </ol>
