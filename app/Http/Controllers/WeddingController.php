@@ -111,7 +111,7 @@ class WeddingController extends Controller
 
     private function timeline(WeddingSettings $settings): Collection
     {
-        $events = TimelineEvent::query()->get()->map(fn(TimelineEvent $event) => [
+        $events = TimelineEvent::query()->get()->map(fn (TimelineEvent $event) => [
             'date' => $event->event_date->format('Y-m-d'),
             'label' => $event->event_date->locale('pl')->translatedFormat('j F Y'),
             'title' => $event->title,

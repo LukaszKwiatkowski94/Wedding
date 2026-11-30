@@ -8,12 +8,27 @@ if (menuToggle && menuLinks) {
         menuToggle.setAttribute('aria-label', isOpen ? 'Zamknij menu' : 'Otwórz menu');
     });
 
+    const closeMenu = ({ restoreFocus = false } = {}) => {
+        menuLinks.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Otwórz menu');
+        if (restoreFocus) menuToggle.focus();
+    };
+
     menuLinks.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-            menuLinks.classList.remove('is-open');
-            menuToggle.setAttribute('aria-expanded', 'false');
-            menuToggle.setAttribute('aria-label', 'Otwórz menu');
-        });
+        link.addEventListener('click', () => closeMenu());
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menuLinks.classList.contains('is-open')) {
+            closeMenu({ restoreFocus: true });
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (menuLinks.classList.contains('is-open') && !menuToggle.contains(event.target) && !menuLinks.contains(event.target)) {
+            closeMenu();
+        }
     });
 }
 

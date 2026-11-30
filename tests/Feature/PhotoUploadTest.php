@@ -91,7 +91,7 @@ class PhotoUploadTest extends TestCase
 
         $files = [];
         for ($i = 0; $i < 21; $i++) {
-            $files[] = UploadedFile::fake()->create('zdjecie-' . $i . '.jpg', 100, 'image/jpeg');
+            $files[] = UploadedFile::fake()->create('zdjecie-'.$i.'.jpg', 100, 'image/jpeg');
         }
 
         $this->post('/photos', ['photos' => $files])->assertSessionHasErrors('photos');
@@ -116,10 +116,10 @@ class PhotoUploadTest extends TestCase
 
         $admin = $this->admin($settings);
         $this->actingAs($admin)->get('/admin/photos')->assertOk()->assertSee('zdjecie.jpg');
-        $this->actingAs($admin)->get('/admin/photos/' . $photo->id . '/preview')->assertOk();
-        $this->actingAs($admin)->get('/admin/photos/' . $photo->id . '/download')->assertOk();
-        $this->actingAs($admin)->get('/admin/photos/' . $photo->id . '/delete')->assertOk()->assertSee('zdjecie.jpg');
-        $this->actingAs($admin)->delete('/admin/photos/' . $photo->id)->assertRedirect('/admin/photos');
+        $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/preview')->assertOk();
+        $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/download')->assertOk();
+        $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/delete')->assertOk()->assertSee('zdjecie.jpg');
+        $this->actingAs($admin)->delete('/admin/photos/'.$photo->id)->assertRedirect('/admin/photos');
 
         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('wedding-photos');

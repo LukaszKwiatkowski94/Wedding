@@ -20,8 +20,12 @@ class PhotoUploadController extends Controller
 
     public function store(Request $request)
     {
-        $settings = WeddingSettings::query()->find(WeddingSettings::ID);
-        if (! $settings || ! $this->photosOpen($settings)) {
+        $settingsOpen = DB::transaction(function () {
+            $settings = WeddingSettings::query()->lockForUpdate()->find(WeddingSettings::ID);
+
+            return $settings ? $this->photosOpen($settings) : false;
+        });
+        if (! $settingsOpen) {
             return redirect(route('home', absolute: false).'#photos')->with('photo_status', 'closed');
         }
 
@@ -51,6 +55,13 @@ class PhotoUploadController extends Controller
 
         try {
             DB::transaction(function () use ($request, $files, $batchId, &$storedKeys) {
+                $settings = WeddingSettings::query()->lockForUpdate()->find(WeddingSettings::ID);
+                if (! $settings || ! $this->photosOpen($settings)) {
+                    throw ValidationException::withMessages([
+                        'photos' => 'Termin przesyłania zdjęć został zamknięty.',
+                    ]);
+                }
+
                 foreach ($files as $file) {
                     $key = PhotoUpload::storageKey($file->getClientOriginalName());
                     $stored = Storage::disk(PhotoUpload::disk())->putFileAs(
