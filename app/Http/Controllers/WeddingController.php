@@ -34,8 +34,9 @@ class WeddingController extends Controller
         $schedule = $this->schedule($settings);
         $faqGroups = FaqGroup::query()->with(['items'])->orderBy('position')->orderBy('id')->get();
         $photosOpen = $this->photosOpen($settings);
+        $photosBeforeStart = $settings->photos_open_on && now(config('wedding.timezone'))->toDateString() < $settings->photos_open_on->format('Y-m-d');
 
-        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories', 'schedule', 'faqGroups', 'photosOpen'));
+        return view('wedding', compact('settings', 'songsOpen', 'gamesOpen', 'games', 'timeline', 'menuCategories', 'schedule', 'faqGroups', 'photosOpen', 'photosBeforeStart'));
     }
 
     public function edit(Request $request)
@@ -110,7 +111,7 @@ class WeddingController extends Controller
 
     private function timeline(WeddingSettings $settings): Collection
     {
-        $events = TimelineEvent::query()->get()->map(fn (TimelineEvent $event) => [
+        $events = TimelineEvent::query()->get()->map(fn(TimelineEvent $event) => [
             'date' => $event->event_date->format('Y-m-d'),
             'label' => $event->event_date->locale('pl')->translatedFormat('j F Y'),
             'title' => $event->title,

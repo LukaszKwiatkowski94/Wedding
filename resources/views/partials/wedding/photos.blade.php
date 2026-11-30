@@ -8,6 +8,7 @@
         <p class="photo-notice" role="status">Przesyłanie zdjęć jest teraz zamknięte.</p>
         @endif
         @if ($photosOpen)
+        <p class="photos-intro">Nasi goście widzą wesele z wielu perspektyw. Jeśli sfotografujecie szczególnie piękny moment, podzielcie się nim z nami.</p>
         <p class="photos-intro">Możesz przesłać zdjęcia od {{ $settings->photos_open_on->locale('pl')->translatedFormat('j F Y') }} do {{ $settings->photos_close_on->locale('pl')->translatedFormat('j F Y') }} włącznie.</p>
         @if ($errors->has('photos'))<p class="photo-error" role="alert">{{ $errors->first('photos') }}</p>@endif
         <form class="photo-form" method="post" action="{{ route('photos.store') }}" enctype="multipart/form-data">
@@ -19,7 +20,9 @@
         </form>
         @else
         <p class="photos-closed" role="status">
-            @if ($settings->photos_open_on && $settings->photos_close_on)
+            @if ($photosBeforeStart)
+            Nasi goście widzą wesele z wielu perspektyw. Jeśli sfotografujecie szczególnie piękny moment, podzielcie się nim z nami. Przesyłanie będzie dostępne od {{ $settings->photos_open_on->locale('pl')->translatedFormat('j F Y') }} do {{ $settings->photos_close_on->locale('pl')->translatedFormat('j F Y') }} włącznie.
+            @elseif ($settings->photos_open_on && $settings->photos_close_on)
             Przesyłanie zdjęć będzie dostępne od {{ $settings->photos_open_on->locale('pl')->translatedFormat('j F Y') }} do {{ $settings->photos_close_on->locale('pl')->translatedFormat('j F Y') }} włącznie.
             @else
             Termin przesyłania zdjęć nie został jeszcze ustawiony.

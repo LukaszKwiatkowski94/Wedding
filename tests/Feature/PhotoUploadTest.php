@@ -91,7 +91,7 @@ class PhotoUploadTest extends TestCase
 
         $files = [];
         for ($i = 0; $i < 21; $i++) {
-            $files[] = UploadedFile::fake()->create('zdjecie-'.$i.'.jpg', 100, 'image/jpeg');
+            $files[] = UploadedFile::fake()->create('zdjecie-' . $i . '.jpg', 100, 'image/jpeg');
         }
 
         $this->post('/photos', ['photos' => $files])->assertSessionHasErrors('photos');
@@ -116,10 +116,10 @@ class PhotoUploadTest extends TestCase
 
         $admin = $this->admin($settings);
         $this->actingAs($admin)->get('/admin/photos')->assertOk()->assertSee('zdjecie.jpg');
-        $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/preview')->assertOk();
-        $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/download')->assertOk();
-        $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/delete')->assertOk()->assertSee('zdjecie.jpg');
-        $this->actingAs($admin)->delete('/admin/photos/'.$photo->id)->assertRedirect('/admin/photos');
+        $this->actingAs($admin)->get('/admin/photos/' . $photo->id . '/preview')->assertOk();
+        $this->actingAs($admin)->get('/admin/photos/' . $photo->id . '/download')->assertOk();
+        $this->actingAs($admin)->get('/admin/photos/' . $photo->id . '/delete')->assertOk()->assertSee('zdjecie.jpg');
+        $this->actingAs($admin)->delete('/admin/photos/' . $photo->id)->assertRedirect('/admin/photos');
 
         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('wedding-photos');
@@ -138,6 +138,21 @@ class PhotoUploadTest extends TestCase
         $this->actingAs($admin)->get('/admin/photos/999/preview')->assertNotFound();
         $this->actingAs($admin)->get('/admin/photos/999/download')->assertNotFound();
         $this->actingAs($admin)->delete('/admin/photos/999')->assertNotFound();
+    }
+
+    public function test_photo_invitation_is_shown_only_when_upload_is_open(): void
+    {
+        $this->withoutVite();
+        $settings = $this->configureWedding();
+
+        $this->travelTo(now()->parse('2027-06-25 12:00:00 Europe/Warsaw'));
+        $this->get('/')->assertSee('Nasi goście widzą wesele z wielu perspektyw')->assertSee('Przesyłanie będzie dostępne od')->assertDontSee('name="photos[]"', false);
+
+        $this->travelTo(now()->parse('2027-06-27 12:00:00 Europe/Warsaw'));
+        $this->get('/')->assertSee('Nasi goście widzą wesele z wielu perspektyw')->assertSee('name="photos[]"', false);
+
+        $this->travelTo(now()->parse('2027-06-29 12:00:00 Europe/Warsaw'));
+        $this->get('/')->assertDontSee('Nasi goście widzą wesele z wielu perspektyw')->assertDontSee('name="photos[]"', false);
     }
 
     public function test_missing_photo_dates_close_upload_form_and_show_empty_state(): void
