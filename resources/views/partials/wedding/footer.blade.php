@@ -1,0 +1,1 @@
+<footer>Projekt i realizacja <a href="https://kwiatkowskilukasz.pl/" target="_blank" rel="noopener noreferrer">Łukasz Kwiatkowski</a></footer>
