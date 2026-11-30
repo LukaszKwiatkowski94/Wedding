@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, follow">
     <title>{{ $settings->first_name }} i {{ $settings->second_name }}</title>@vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
