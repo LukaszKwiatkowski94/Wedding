@@ -106,7 +106,7 @@
                 <p class="song-notice" role="status">Dziękujemy! Twoja propozycja trafiła do nas.</p>
                 @endif
                 @if ($songsOpen)
-                <p class="song-intro">Czekamy na propozycje do {{ $settings->songs_close_at->setTimezone(config('wedding.timezone'))->locale('pl')->translatedFormat('j F Y, H:i') }}.</p>
+                <p class="song-intro">Czekamy na propozycje do {{ $settings->songs_close_at->locale('pl')->translatedFormat('j F Y') }} włącznie.</p>
                 @if (session('song_status') === 'closed')<p class="song-notice" role="status">Zgłoszenia zostały ponownie otwarte.</p>@endif
                 @if ($errors->songs->any())<p class="song-error-summary" role="alert">Sprawdź zaznaczone pola i spróbuj ponownie.</p>@endif
                 <form class="song-form" method="post" action="{{ route('songs.store') }}">
@@ -133,7 +133,7 @@
                 <h2 id="games-title">Masz pomysł na zabawę?</h2>
                 @if (session('game_status') === 'saved')<p class="song-notice" role="status">Dziękujemy! Twoja propozycja trafiła do nas.</p>@endif
                 @if ($gamesOpen)
-                <p class="game-intro">Czekamy na propozycje do {{ $settings->games_close_at->setTimezone(config('wedding.timezone'))->locale('pl')->translatedFormat('j F Y, H:i') }}.</p>
+                <p class="game-intro">Czekamy na propozycje do {{ $settings->games_close_at->locale('pl')->translatedFormat('j F Y') }} włącznie.</p>
                 @if (session('game_status') === 'closed')<p class="song-notice" role="status">Zgłoszenia zostały ponownie otwarte.</p>@endif
                 @if ($errors->games->any())<p class="song-error-summary" role="alert">Sprawdź zaznaczone pola i spróbuj ponownie.</p>@endif
                 <form class="song-form" method="post" action="{{ route('games.store') }}">
@@ -148,8 +148,10 @@
                 @endif
                 <div class="game-list">
                     @if ($games->isEmpty())
+                    @if (! $gamesOpen)
                     <h3>Zabawy na weselu</h3>
                     <p>Wkrótce podamy, jakie zabawy was czekają.</p>
+                    @endif
                     @else
                     <h3>Lista zabaw</h3>
                     @foreach ($games as $game)
@@ -226,7 +228,7 @@
             </div>
         </section>
     </main>
-    <footer>{{ $settings->first_name }} i {{ $settings->second_name }}</footer>
+    <footer>Projekt i realizacja <a href="https://kwiatkowskilukasz.pl/" target="_blank" rel="noopener noreferrer">Łukasz Kwiatkowski</a></footer>
 </body>
 
 </html>

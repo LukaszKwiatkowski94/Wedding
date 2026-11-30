@@ -33,7 +33,8 @@ class SongSuggestionController extends Controller
             }
             abort_unless($settings->admin_user_id && User::query()->whereKey($settings->admin_user_id)->exists(), 503);
 
-            if (now()->greaterThanOrEqualTo($settings->songs_close_at)) {
+            $today = now(config('wedding.timezone'))->toDateString();
+            if ($today > $settings->songs_close_at->format('Y-m-d')) {
                 return 'closed';
             }
             if ($validator->fails()) {

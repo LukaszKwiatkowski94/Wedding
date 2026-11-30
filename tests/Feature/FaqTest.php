@@ -26,8 +26,8 @@ class FaqTest extends TestCase
             'reception_at' => '2027-06-26 16:00:00',
             'reception_venue' => 'Przyjęcie',
             'reception_city' => 'Miasto',
-            'songs_close_at' => '2027-06-20 21:00:00',
-            'games_close_at' => '2027-06-19 21:00:00',
+            'songs_close_at' => '2027-06-20',
+            'games_close_at' => '2027-06-19',
         ]);
     }
 

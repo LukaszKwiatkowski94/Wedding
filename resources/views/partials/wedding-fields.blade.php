@@ -3,7 +3,7 @@ $groups = [
 'Para młoda' => ['first_name' => ['Pierwsze imię', 'text'], 'second_name' => ['Drugie imię', 'text']],
 'Ceremonia' => ['ceremony_at' => ['Data i godzina', 'datetime-local'], 'ceremony_venue' => ['Nazwa miejsca', 'text'], 'ceremony_city' => ['Miejscowość', 'text'], 'ceremony_address' => ['Adres (opcjonalnie)', 'text'], 'ceremony_map_url' => ['Link do mapy (opcjonalnie)', 'url']],
 'Przyjęcie' => ['reception_at' => ['Data i godzina', 'datetime-local'], 'reception_venue' => ['Nazwa miejsca', 'text'], 'reception_city' => ['Miejscowość', 'text'], 'reception_address' => ['Adres (opcjonalnie)', 'text'], 'reception_map_url' => ['Link do mapy (opcjonalnie)', 'url']],
-'Terminy zgłoszeń' => ['songs_close_at' => ['Zamknięcie propozycji piosenek', 'datetime-local'], 'games_close_at' => ['Zamknięcie propozycji zabaw', 'datetime-local']],
+'Terminy zgłoszeń' => ['songs_close_at' => ['Ostatni dzień propozycji piosenek', 'date'], 'games_close_at' => ['Ostatni dzień propozycji zabaw', 'date']],
 'Termin przesyłania zdjęć' => ['photos_open_on' => ['Pierwszy dzień przesyłania', 'date'], 'photos_close_on' => ['Ostatni dzień przesyłania', 'date']],
 ];
 @endphp

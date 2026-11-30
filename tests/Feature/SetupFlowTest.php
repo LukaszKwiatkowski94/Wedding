@@ -30,8 +30,8 @@ class SetupFlowTest extends TestCase
             'reception_at' => '2027-06-26T18:00',
             'reception_venue' => 'Restauracja',
             'reception_city' => 'Porosły',
-            'songs_close_at' => '2027-06-20T23:00',
-            'games_close_at' => '2027-01-19T23:00',
+            'songs_close_at' => '2027-06-20',
+            'games_close_at' => '2027-01-19',
         ];
     }
 
@@ -81,13 +81,13 @@ class SetupFlowTest extends TestCase
         $this->assertTrue(Hash::check('long-enough-password', $user->password));
         $this->assertSame($user->id, $settings->admin_user_id);
         $this->assertSame('2027-06-26 14:30:00', $settings->ceremony_at->format('Y-m-d H:i:s'));
-        $this->assertSame('2027-01-19 22:00:00', $settings->games_close_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2027-01-19', $settings->games_close_at->format('Y-m-d'));
         $this->get('/setup')->assertNotFound();
         $this->post('/setup', $this->setupData())->assertNotFound();
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('wedding_settings', 1);
         $this->get('/')->assertOk()->assertSee('Diana')->assertSee('Białystok')->assertSee('16:30');
-        $this->get('/admin/settings')->assertOk()->assertSee('2027-06-26T16:30');
+        $this->get('/admin/settings')->assertOk()->assertSee('2027-06-26T16:30')->assertSee('value="2027-06-20"', false);
     }
 
     public function test_admin_can_log_in_edit_and_log_out_but_other_users_cannot_edit(): void

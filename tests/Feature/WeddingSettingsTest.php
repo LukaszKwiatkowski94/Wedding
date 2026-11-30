@@ -27,8 +27,8 @@ class WeddingSettingsTest extends TestCase
             'reception_at' => '2027-06-26 16:00:00',
             'reception_venue' => 'Sala',
             'reception_city' => 'Porosły',
-            'songs_close_at' => '2027-06-20 20:00:00',
-            'games_close_at' => '2027-06-19 20:00:00',
+            'songs_close_at' => '2027-06-20',
+            'games_close_at' => '2027-06-19',
             'photos_open_on' => '2027-06-26',
             'photos_close_on' => '2027-06-28',
         ]);
@@ -51,8 +51,8 @@ class WeddingSettingsTest extends TestCase
             'reception_at' => '2027-06-26 16:00:00',
             'reception_venue' => 'Sala',
             'reception_city' => 'Porosły',
-            'songs_close_at' => '2027-06-20 20:00:00',
-            'games_close_at' => '2027-06-19 20:00:00',
+            'songs_close_at' => '2027-06-20',
+            'games_close_at' => '2027-06-19',
         ];
 
         WeddingSettings::create($settings);

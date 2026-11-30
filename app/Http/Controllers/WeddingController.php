@@ -25,8 +25,9 @@ class WeddingController extends Controller
         }
         abort_unless($settings->admin_user_id && User::query()->whereKey($settings->admin_user_id)->exists(), 503);
 
-        $songsOpen = now()->lessThan($settings->songs_close_at);
-        $gamesOpen = now()->lessThan($settings->games_close_at);
+        $today = now(config('wedding.timezone'))->toDateString();
+        $songsOpen = $today <= $settings->songs_close_at->format('Y-m-d');
+        $gamesOpen = $today <= $settings->games_close_at->format('Y-m-d');
         $games = GameSuggestion::query()->whereNotNull('published_at')->orderBy('published_at')->orderBy('id')->get();
         $timeline = $this->timeline($settings);
         $menuCategories = MenuCategory::query()->with(['items'])->orderBy('position')->orderBy('id')->get();

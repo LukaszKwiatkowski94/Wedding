@@ -52,7 +52,7 @@ Planowana oś przedstawi wydarzenia z historii pary z datami i opisami wprowadza
 
 Gość może zgłosić nazwę zabawy, jej opis i zasady oraz opcjonalnie swoje imię. Formularz jest dostępny do terminu ustawionego przez administratora; termin jest sprawdzany również po stronie serwera. Po jego upływie formularz znika, a opublikowane zabawy pozostają widoczne.
 
-Pod formularzem znajduje się sekcja „Zabawy na weselu”. Gdy nie ma opublikowanych zabaw, wyświetla informację „Wkrótce podamy, jakie zabawy nas czekają”. Po zatwierdzeniu zabaw nagłówek zmienia się na „Lista zabaw”, a każdą pozycję można rozwinąć, by przeczytać zasady. Zgłoszenia nie są publikowane automatycznie, a imię zgłaszającego jest widoczne tylko w panelu administratora.
+Pod formularzem znajduje się sekcja „Zabawy na weselu”. Dopóki trwa zbieranie pomysłów, pusty stan listy jest ukryty i widoczny jest sam formularz. Po zakończeniu terminu i przed opublikowaniem listy wyświetlana jest informacja „Wkrótce podamy, jakie zabawy was czekają”. Po zatwierdzeniu zabaw nagłówek zmienia się na „Lista zabaw”, a każdą pozycję można rozwinąć, by przeczytać zasady. Zgłoszenia nie są publikowane automatycznie, a imię zgłaszającego jest widoczne tylko w panelu administratora.
 
 ### Oś historii pary
 

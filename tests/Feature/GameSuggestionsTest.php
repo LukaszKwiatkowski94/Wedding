@@ -12,7 +12,7 @@ class GameSuggestionsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function configureWedding(string $closeAt = '2027-06-19 21:00:00'): WeddingSettings
+    private function configureWedding(string $closeAt = '2027-06-19'): WeddingSettings
     {
         return WeddingSettings::create([
             'id' => WeddingSettings::ID,
@@ -25,7 +25,7 @@ class GameSuggestionsTest extends TestCase
             'reception_at' => '2027-06-26 16:00:00',
             'reception_venue' => 'Przyjęcie',
             'reception_city' => 'Miasto',
-            'songs_close_at' => '2027-06-20 21:00:00',
+            'songs_close_at' => '2027-06-20',
             'games_close_at' => $closeAt,
         ]);
     }
@@ -38,31 +38,44 @@ class GameSuggestionsTest extends TestCase
         $this->post('/games', $data)->assertRedirect('/#games')->assertSessionHas('game_status', 'saved');
         $this->assertDatabaseHas('game_suggestions', ['name' => 'Zabawa', 'published_at' => null]);
 
-        $this->travelTo(now()->parse('2027-06-19 21:00:00 UTC'));
+        $this->travelTo(now()->parse('2027-06-20 00:00:00 Europe/Warsaw'));
         $this->post('/games', $data)->assertRedirect('/#games')->assertSessionHas('game_status', 'closed');
         $this->assertDatabaseCount('game_suggestions', 1);
+    }
+
+    public function test_empty_game_list_shows_different_text_before_and_after_the_deadline(): void
+    {
+        $this->withoutVite();
+        $this->configureWedding();
+
+        $this->travelTo(now()->parse('2027-06-19 12:00:00 Europe/Warsaw'));
+        $this->get('/')->assertSee('Prześlij pomysł')->assertDontSee('Zachęcamy do przesyłania pomysłów na zabawy')->assertDontSee('Wkrótce podamy, jakie zabawy');
+
+        $this->travelTo(now()->parse('2027-06-20 00:00:00 Europe/Warsaw'));
+        $this->get('/')->assertSee('Wkrótce podamy, jakie zabawy was czekają')->assertDontSee('Zachęcamy do przesyłania pomysłów')->assertDontSee('Prześlij pomysł');
     }
 
     public function test_only_admin_can_publish_and_unpublish_and_public_list_hides_the_guest_name(): void
     {
         $this->withoutVite();
         $settings = $this->configureWedding();
+        $this->travelTo(now()->parse('2027-06-20 00:00:00 Europe/Warsaw'));
         $game = GameSuggestion::create(['name' => 'Tajemnicza zabawa', 'description' => 'Zasady', 'guest_name' => 'Prywatna osoba']);
         $this->get('/')->assertDontSee('Tajemnicza zabawa')->assertSee('Wkrótce podamy');
-        $this->patch('/admin/games/'.$game->id.'/publish')->assertRedirect('/login');
+        $this->patch('/admin/games/' . $game->id . '/publish')->assertRedirect('/login');
         $other = User::factory()->create();
         $this->actingAs($other)->get('/admin/games')->assertForbidden();
-        $this->actingAs($other)->patch('/admin/games/'.$game->id.'/publish')->assertForbidden();
-        $this->actingAs($other)->patch('/admin/games/'.$game->id.'/unpublish')->assertForbidden();
+        $this->actingAs($other)->patch('/admin/games/' . $game->id . '/publish')->assertForbidden();
+        $this->actingAs($other)->patch('/admin/games/' . $game->id . '/unpublish')->assertForbidden();
         $admin = User::findOrFail($settings->admin_user_id);
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/publish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/publish')->assertRedirect();
         $firstPublication = $game->fresh()->published_at;
         $this->assertNotNull($firstPublication);
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/publish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/publish')->assertRedirect();
         $this->assertTrue($firstPublication->equalTo($game->fresh()->published_at));
         $this->get('/')->assertSee('Lista zabaw')->assertSee('Tajemnicza zabawa')->assertSee('Zasady')->assertDontSee('Prywatna osoba');
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/unpublish')->assertRedirect();
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/unpublish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/unpublish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/unpublish')->assertRedirect();
         $this->assertNull($game->fresh()->published_at);
         $this->get('/')->assertDontSee('Tajemnicza zabawa')->assertSee('Wkrótce podamy');
     }
@@ -84,12 +97,12 @@ class GameSuggestionsTest extends TestCase
     {
         $this->withoutVite();
         $settings = $this->configureWedding();
-        $this->travelTo(now()->parse('2027-06-19 21:00:01 UTC'));
+        $this->travelTo(now()->parse('2027-06-20 00:00:00 Europe/Warsaw'));
         $game = GameSuggestion::create(['name' => 'Zatwierdzona', 'description' => 'Zasady']);
         GameSuggestion::query()->whereKey($game->id)->update(['published_at' => now()]);
         $this->get('/')->assertSee('Przyjmowanie propozycji zabaw zostało zakończone')->assertSee('Zatwierdzona')->assertDontSee('Prześlij pomysł');
         $this->post('/games', ['name' => 'Nowa', 'description' => 'Zasady'])->assertSessionHas('game_status', 'closed');
-        $settings->update(['games_close_at' => '2027-06-19 22:00:00']);
+        $settings->update(['games_close_at' => '2027-06-20']);
         $this->get('/')->assertSee('Prześlij pomysł');
         $this->post('/games', ['name' => 'Nowa', 'description' => 'Zasady'])->assertSessionHas('game_status', 'saved');
         $this->get('/')->assertSee('Twoja propozycja trafiła do nas.')->assertDontSee('Nowa');
@@ -127,7 +140,7 @@ class GameSuggestionsTest extends TestCase
         $game = GameSuggestion::create(['name' => $payload, 'description' => $payload]);
         $admin = User::findOrFail($settings->admin_user_id);
         $this->actingAs($admin)->get('/admin/games')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)->assertDontSee($payload, false);
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/publish');
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/publish');
         $this->get('/')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)->assertDontSee($payload, false);
     }
 
@@ -136,7 +149,7 @@ class GameSuggestionsTest extends TestCase
         $this->withoutVite();
         $settings = $this->configureWedding();
         for ($number = 0; $number < 26; $number++) {
-            GameSuggestion::create(['name' => 'Zabawa '.$number, 'description' => 'Zasady']);
+            GameSuggestion::create(['name' => 'Zabawa ' . $number, 'description' => 'Zasady']);
         }
         $this->get('/admin/games')->assertRedirect('/login');
         $admin = User::findOrFail($settings->admin_user_id);
