@@ -74,7 +74,7 @@ class SetupFlowTest extends TestCase
     public function test_setup_creates_and_authenticates_one_admin_and_cannot_be_repeated(): void
     {
         $this->get('/setup')->assertOk();
-        $this->post('/setup', $this->setupData())->assertRedirect('/admin/settings');
+        $this->post('/setup', $this->setupData())->assertRedirect('/admin');
         $user = User::firstOrFail();
         $settings = WeddingSettings::findOrFail(WeddingSettings::ID);
         $this->assertAuthenticatedAs($user);

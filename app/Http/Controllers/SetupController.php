@@ -60,6 +60,6 @@ class SetupController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('settings.edit');
+        return redirect()->route('admin.dashboard.index');
     }
 }

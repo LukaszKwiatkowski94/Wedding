@@ -1,0 +1,2 @@
+@if (session('status'))<p class="cms-status" role="status">{{ session('status') }}</p>@endif
+@if ($errors->any())<p class="cms-status cms-status-error" role="alert">Sprawdź zaznaczone pola i spróbuj ponownie.</p>@endif

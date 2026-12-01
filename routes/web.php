@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminFaqController;
 use App\Http\Controllers\AdminGameSuggestionController;
 use App\Http\Controllers\AdminMenuController;
@@ -24,6 +25,7 @@ Route::post('/setup', [SetupController::class, 'store'])->middleware('throttle:5
 Route::get('/login', [SessionController::class, 'create'])->name('login');
 Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
 Route::middleware('auth')->group(function () {
+    Route::get('/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard.index');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('/admin/settings', [WeddingController::class, 'edit'])->name('settings.edit');
     Route::put('/admin/settings', [WeddingController::class, 'update'])->name('settings.update');

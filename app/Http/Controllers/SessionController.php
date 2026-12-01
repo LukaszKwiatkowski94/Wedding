@@ -28,7 +28,7 @@ class SessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('settings.edit'));
+        return redirect()->intended(route('admin.dashboard.index'));
     }
 
     public function destroy(Request $request)

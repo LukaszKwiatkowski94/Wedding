@@ -32,6 +32,33 @@ if (menuToggle && menuLinks) {
     });
 }
 
+const cmsMenuToggle = document.querySelector('.cms-menu-toggle');
+const cmsSidebar = document.querySelector('.cms-sidebar');
+const cmsBackdrop = document.querySelector('.cms-backdrop');
+
+if (cmsMenuToggle && cmsSidebar && cmsBackdrop) {
+    const closeCmsMenu = ({ restoreFocus = false } = {}) => {
+        cmsSidebar.classList.remove('is-open');
+        cmsBackdrop.classList.remove('is-open');
+        cmsMenuToggle.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) cmsMenuToggle.focus();
+    };
+
+    cmsMenuToggle.addEventListener('click', () => {
+        const isOpen = cmsSidebar.classList.toggle('is-open');
+        cmsBackdrop.classList.toggle('is-open', isOpen);
+        cmsMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    cmsBackdrop.addEventListener('click', () => closeCmsMenu());
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && cmsSidebar.classList.contains('is-open')) {
+            closeCmsMenu({ restoreFocus: true });
+        }
+    });
+}
+
 const photoInput = document.querySelector('#photo-files');
 const photoPreviews = document.querySelector('#photo-previews');
 
