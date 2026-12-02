@@ -32,6 +32,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/songs', [AdminSongSuggestionController::class, 'index'])->name('admin.songs.index');
     Route::get('/admin/songs/export', [AdminSongSuggestionController::class, 'export'])->name('admin.songs.export');
     Route::get('/admin/games', [AdminGameSuggestionController::class, 'index'])->name('admin.games.index');
+    Route::get('/admin/games/create', [AdminGameSuggestionController::class, 'create'])->name('admin.games.create');
+    Route::post('/admin/games', [AdminGameSuggestionController::class, 'store'])->name('admin.games.store');
+    Route::get('/admin/games/{game}/edit', [AdminGameSuggestionController::class, 'edit'])->whereNumber('game')->name('admin.games.edit');
+    Route::put('/admin/games/{game}', [AdminGameSuggestionController::class, 'update'])->whereNumber('game')->name('admin.games.update');
     Route::patch('/admin/games/{game}/publish', [AdminGameSuggestionController::class, 'publish'])->whereNumber('game')->name('admin.games.publish');
     Route::patch('/admin/games/{game}/unpublish', [AdminGameSuggestionController::class, 'unpublish'])->whereNumber('game')->name('admin.games.unpublish');
     Route::get('/admin/timeline', [AdminTimelineEventController::class, 'index'])->name('admin.timeline.index');

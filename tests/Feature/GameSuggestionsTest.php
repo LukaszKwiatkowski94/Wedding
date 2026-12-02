@@ -62,22 +62,78 @@ class GameSuggestionsTest extends TestCase
         $this->travelTo(now()->parse('2027-06-20 00:00:00 Europe/Warsaw'));
         $game = GameSuggestion::create(['name' => 'Tajemnicza zabawa', 'description' => 'Zasady', 'guest_name' => 'Prywatna osoba']);
         $this->get('/')->assertDontSee('Tajemnicza zabawa')->assertSee('Wkrótce podamy');
-        $this->patch('/admin/games/'.$game->id.'/publish')->assertRedirect('/login');
+        $this->patch('/admin/games/' . $game->id . '/publish')->assertRedirect('/login');
         $other = User::factory()->create();
         $this->actingAs($other)->get('/admin/games')->assertForbidden();
-        $this->actingAs($other)->patch('/admin/games/'.$game->id.'/publish')->assertForbidden();
-        $this->actingAs($other)->patch('/admin/games/'.$game->id.'/unpublish')->assertForbidden();
+        $this->actingAs($other)->patch('/admin/games/' . $game->id . '/publish')->assertForbidden();
+        $this->actingAs($other)->patch('/admin/games/' . $game->id . '/unpublish')->assertForbidden();
         $admin = User::findOrFail($settings->admin_user_id);
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/publish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/publish')->assertRedirect();
         $firstPublication = $game->fresh()->published_at;
         $this->assertNotNull($firstPublication);
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/publish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/publish')->assertRedirect();
         $this->assertTrue($firstPublication->equalTo($game->fresh()->published_at));
         $this->get('/')->assertSee('Lista zabaw')->assertSee('Tajemnicza zabawa')->assertSee('Zasady')->assertDontSee('Prywatna osoba');
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/unpublish')->assertRedirect();
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/unpublish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/unpublish')->assertRedirect();
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/unpublish')->assertRedirect();
         $this->assertNull($game->fresh()->published_at);
         $this->get('/')->assertDontSee('Tajemnicza zabawa')->assertSee('Wkrótce podamy');
+    }
+
+    public function test_admin_can_create_and_edit_games(): void
+    {
+        $this->withoutVite();
+        $settings = $this->configureWedding();
+        $admin = User::findOrFail($settings->admin_user_id);
+        $other = User::factory()->create();
+
+        $this->get('/admin/games/create')->assertRedirect('/login');
+        $this->actingAs($other)->get('/admin/games/create')->assertForbidden();
+        $this->actingAs($other)->post('/admin/games', ['name' => 'Zabawa', 'description' => 'Zasady'])->assertForbidden();
+
+        $this->actingAs($admin)->get('/admin/games/create')->assertOk()->assertSee('Nowa zabawa');
+        $this->actingAs($admin)->post('/admin/games', [
+            'name' => 'Zabawa administracyjna',
+            'description' => 'Opublikowane zasady',
+            'guest_name' => 'Gość',
+        ])->assertRedirect('/admin/games');
+
+        $created = GameSuggestion::query()->where('name', 'Zabawa administracyjna')->firstOrFail();
+        $this->assertNotNull($created->published_at);
+        $this->assertDatabaseHas('game_suggestions', ['id' => $created->id, 'guest_name' => 'Gość']);
+
+        $this->actingAs($admin)->get('/admin/games/' . $created->id . '/edit')->assertOk()->assertSee('Zabawa administracyjna');
+        $this->actingAs($admin)->put('/admin/games/' . $created->id, [
+            'name' => 'Zmieniona zabawa',
+            'description' => 'Zmienione zasady',
+            'guest_name' => '',
+        ])->assertRedirect('/admin/games');
+
+        $created->refresh();
+        $this->assertSame('Zmieniona zabawa', $created->name);
+        $this->assertSame('Zmienione zasady', $created->description);
+        $this->assertNull($created->guest_name);
+        $this->assertNotNull($created->published_at);
+
+        $this->get('/')->assertSee('Zmieniona zabawa')->assertSee('Zmienione zasady')->assertDontSee('Gość');
+    }
+
+    public function test_admin_game_create_and_update_validate_fields(): void
+    {
+        $settings = $this->configureWedding();
+        $admin = User::findOrFail($settings->admin_user_id);
+        $game = GameSuggestion::create(['name' => 'Stara zabawa', 'description' => 'Stare zasady']);
+
+        $this->actingAs($admin)->post('/admin/games', [
+            'name' => '',
+            'description' => str_repeat('a', 5001),
+            'guest_name' => str_repeat('a', 101),
+        ])->assertSessionHasErrors(['name', 'description', 'guest_name']);
+
+        $this->actingAs($admin)->put('/admin/games/' . $game->id, [
+            'name' => str_repeat('a', 256),
+            'description' => '',
+        ])->assertSessionHasErrors(['name', 'description']);
     }
 
     public function test_validation_and_optional_name(): void
@@ -140,7 +196,7 @@ class GameSuggestionsTest extends TestCase
         $game = GameSuggestion::create(['name' => $payload, 'description' => $payload]);
         $admin = User::findOrFail($settings->admin_user_id);
         $this->actingAs($admin)->get('/admin/games')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)->assertDontSee($payload, false);
-        $this->actingAs($admin)->patch('/admin/games/'.$game->id.'/publish');
+        $this->actingAs($admin)->patch('/admin/games/' . $game->id . '/publish');
         $this->get('/')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)->assertDontSee($payload, false);
     }
 
@@ -149,7 +205,7 @@ class GameSuggestionsTest extends TestCase
         $this->withoutVite();
         $settings = $this->configureWedding();
         for ($number = 0; $number < 26; $number++) {
-            GameSuggestion::create(['name' => 'Zabawa '.$number, 'description' => 'Zasady']);
+            GameSuggestion::create(['name' => 'Zabawa ' . $number, 'description' => 'Zasady']);
         }
         $this->get('/admin/games')->assertRedirect('/login');
         $admin = User::findOrFail($settings->admin_user_id);

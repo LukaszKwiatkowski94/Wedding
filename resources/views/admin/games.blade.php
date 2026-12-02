@@ -7,7 +7,7 @@
         <div>
             <p class="cms-eyebrow">Moderacja</p>
             <h2>Propozycje zabaw</h2>
-        </div>
+        </div><a class="cms-button" href="{{ route('admin.games.create') }}">Dodaj zabawę</a>
     </div>
     @if (session('status'))<p class="success" role="status">{{ session('status') }}</p>@endif
     <p class="admin-count">Zgłoszenia: {{ $suggestions->total() }}</p>
@@ -24,6 +24,7 @@
             @csrf @method('PATCH')
             <input type="hidden" name="page" value="{{ $suggestions->currentPage() }}">
             <button class="{{ $suggestion->published_at ? 'secondary' : '' }}" type="submit">{{ $suggestion->published_at ? 'Cofnij publikację' : 'Opublikuj' }}</button>
+            <a href="{{ route('admin.games.edit', $suggestion->id) }}">Edytuj</a>
         </form>
     </article>
     @empty
