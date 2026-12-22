@@ -6,7 +6,7 @@
         @if ($gamesOpen)
         <p class="game-intro">Czekamy na propozycje do {{ $settings->games_close_at->locale('pl')->translatedFormat('j F Y') }} włącznie.</p>
         @if (session('game_status') === 'closed')<p class="song-notice" role="status">Zgłoszenia zostały ponownie otwarte.</p>@endif
-        @if ($errors->games->any())<p class="song-error-summary" role="alert">Sprawdź zaznaczone pola i spróbuj ponownie.</p>@endif
+        @if ($errors->games->any())<p class="song-error-summary" role="alert">Sprawdź zaznaczone pola i spróbuj ponownie.</p>@else<p class="song-error-summary" role="alert" hidden>Sprawdź zaznaczone pola i spróbuj ponownie.</p>@endif
         <form class="song-form" method="post" action="{{ route('games.store') }}">
             @csrf
             <label for="game-name">Nazwa zabawy<input id="game-name" name="name" value="{{ old('name') }}" maxlength="255" required @if ($errors->games->has('name')) aria-invalid="true" aria-describedby="game-name-error" @endif>@if ($errors->games->has('name'))<span class="field-error" id="game-name-error">{{ $errors->games->first('name') }}</span>@endif</label>

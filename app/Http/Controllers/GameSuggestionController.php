@@ -13,6 +13,12 @@ class GameSuggestionController extends Controller
 {
     public function store(Request $request)
     {
+        $request->merge([
+            'name' => is_string($request->input('name')) ? trim($request->input('name')) : $request->input('name'),
+            'description' => is_string($request->input('description')) ? trim($request->input('description')) : $request->input('description'),
+            'guest_name' => is_string($request->input('guest_name')) ? trim($request->input('guest_name')) ?: null : $request->input('guest_name'),
+        ]);
+
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
@@ -46,12 +52,30 @@ class GameSuggestionController extends Controller
         });
 
         if ($result === 'not_ready') {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Strona wesela nie jest jeszcze skonfigurowana.'], 503);
+            }
+
             return redirect()->route('setup.create');
         }
         if ($result === 'invalid') {
-            return redirect(route('home', absolute: false).'#games')->withErrors($validator, 'games')->withInput();
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Sprawdź zaznaczone pola i spróbuj ponownie.',
+                    'errors' => $validator->errors()->toArray(),
+                ], 422);
+            }
+
+            return redirect(route('home', absolute: false) . '#games')->withErrors($validator, 'games')->withInput();
+        }
+        if ($result === 'closed' && $request->expectsJson()) {
+            return response()->json(['message' => 'Przyjmowanie propozycji zabaw zostało zakończone.'], 409);
         }
 
-        return redirect(route('home', absolute: false).'#games')->with('game_status', $result);
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Dziękujemy! Twoja propozycja trafiła do nas.']);
+        }
+
+        return redirect(route('home', absolute: false) . '#games')->with('game_status', $result);
     }
 }

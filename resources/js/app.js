@@ -141,14 +141,160 @@ if (photoForm && photoInput && photoUploadStatus) {
             return;
         }
 
-        photoUploadStatus.textContent = 'Wysyłanie zdjęć i filmów. Przy dużych plikach może to chwilę potrwać — nie zamykaj tej strony.';
-        photoUploadStatus.classList.remove('is-error');
-        photoUploadStatus.hidden = false;
-        const submitButton = photoForm.querySelector('button[type="submit"]');
+    });
+}
+
+const publicForms = document.querySelectorAll('.song-form, .photo-form');
+
+function responseMessage(payload, status) {
+    if (status === 419) return 'Sesja formularza wygasła. Odśwież stronę i spróbuj ponownie.';
+    if (status === 429) return 'Wysłano zbyt wiele prób. Poczekaj chwilę i spróbuj ponownie.';
+    if (status === 503) return payload?.message ?? 'Strona wesela nie jest jeszcze skonfigurowana.';
+    if (status >= 500) return payload?.message ?? 'Wystąpił nieoczekiwany błąd serwera. Spróbuj ponownie.';
+    return payload?.message ?? 'Nie udało się wysłać formularza. Spróbuj ponownie.';
+}
+
+function clearFieldErrors(form) {
+    form.querySelectorAll('.field-error').forEach((error) => error.remove());
+    form.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+    });
+
+    const summary = form.querySelector('.song-error-summary');
+    if (summary) summary.hidden = true;
+}
+
+function showFieldErrors(form, errors) {
+    clearFieldErrors(form);
+
+    const summary = form.querySelector('.song-error-summary');
+    if (summary) summary.hidden = false;
+
+    Object.entries(errors ?? {}).forEach(([name, messages]) => {
+        const field = form.elements.namedItem(name);
+        if (!field) return;
+
+        const error = document.createElement('span');
+        error.className = 'field-error';
+        error.id = `${field.id}-error`;
+        error.textContent = Array.isArray(messages) ? messages[0] : String(messages);
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+        field.insertAdjacentElement('afterend', error);
+    });
+}
+
+function showNotice(form, message) {
+    let notice = form.parentElement.querySelector(':scope > .song-notice, :scope > .photo-notice');
+
+    if (!notice) {
+        notice = document.createElement('p');
+        notice.className = form.classList.contains('photo-form') ? 'photo-notice' : 'song-notice';
+        notice.setAttribute('role', 'status');
+        form.parentElement.insertBefore(notice, form);
+    }
+
+    notice.textContent = message;
+    notice.hidden = false;
+}
+
+publicForms.forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (form.classList.contains('photo-form') && photoUploadStatus?.classList.contains('is-error')) return;
+
+        clearFieldErrors(form);
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalText = submitButton?.textContent;
         if (submitButton) {
             submitButton.disabled = true;
             submitButton.textContent = 'Wysyłanie…';
         }
+
+        if (form.classList.contains('photo-form') && photoUploadStatus) {
+            photoUploadStatus.textContent = 'Wysyłanie zdjęć i filmów. Przy dużych plikach może to chwilę potrwać — nie zamykaj tej strony.';
+            photoUploadStatus.classList.remove('is-error');
+            photoUploadStatus.hidden = false;
+        }
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            const payload = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                if (response.status === 422 && payload?.errors) {
+                    if (form.classList.contains('photo-form') && photoUploadStatus) {
+                        const message = payload.errors.photos?.[0]
+                            ?? payload.errors['photos.0']?.[0]
+                            ?? payload.errors['photos.*']?.[0]
+                            ?? payload.message
+                            ?? 'Sprawdź zaznaczone pliki i spróbuj ponownie.';
+                        photoUploadStatus.textContent = message;
+                        photoUploadStatus.classList.add('is-error');
+                        photoUploadStatus.hidden = false;
+                    } else {
+                        showFieldErrors(form, payload.errors);
+                    }
+                } else {
+                    const message = responseMessage(payload, response.status);
+                    if (form.classList.contains('photo-form') && photoUploadStatus) {
+                        photoUploadStatus.textContent = message;
+                        photoUploadStatus.classList.add('is-error');
+                        photoUploadStatus.hidden = false;
+                    } else {
+                        let status = form.parentElement.querySelector(':scope > .song-notice');
+                        if (!status) {
+                            status = document.createElement('p');
+                            status.className = 'song-notice';
+                            status.setAttribute('role', 'alert');
+                            form.parentElement.insertBefore(status, form);
+                        }
+                        status.textContent = message;
+                        status.hidden = false;
+                    }
+                }
+                return;
+            }
+
+            showNotice(form, payload?.message ?? 'Dziękujemy! Formularz został wysłany.');
+            form.reset();
+
+            if (form.classList.contains('photo-form')) {
+                photoPreviews?.replaceChildren();
+                photoInput?.dispatchEvent(new Event('change'));
+                if (photoUploadStatus) {
+                    photoUploadStatus.textContent = payload?.message ?? 'Przesłano pliki.';
+                    photoUploadStatus.classList.remove('is-error');
+                    photoUploadStatus.hidden = false;
+                }
+            }
+        } catch (_error) {
+            const message = 'Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.';
+            if (form.classList.contains('photo-form') && photoUploadStatus) {
+                photoUploadStatus.textContent = message;
+                photoUploadStatus.classList.add('is-error');
+                photoUploadStatus.hidden = false;
+            } else {
+                showNotice(form, message);
+            }
+        } finally {
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = originalText;
+            }
+        }
     });
-}
+});
 

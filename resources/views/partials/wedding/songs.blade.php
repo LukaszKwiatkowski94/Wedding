@@ -8,7 +8,7 @@
         @if ($songsOpen)
         <p class="song-intro">Czekamy na propozycje do {{ $settings->songs_close_at->locale('pl')->translatedFormat('j F Y') }} włącznie.</p>
         @if (session('song_status') === 'closed')<p class="song-notice" role="status">Zgłoszenia zostały ponownie otwarte.</p>@endif
-        @if ($errors->songs->any())<p class="song-error-summary" role="alert">Sprawdź zaznaczone pola i spróbuj ponownie.</p>@endif
+        @if ($errors->songs->any())<p class="song-error-summary" role="alert">Sprawdź zaznaczone pola i spróbuj ponownie.</p>@else<p class="song-error-summary" role="alert" hidden>Sprawdź zaznaczone pola i spróbuj ponownie.</p>@endif
         <form class="song-form" method="post" action="{{ route('songs.store') }}">
             @csrf
             <div class="song-form-grid">

@@ -30,16 +30,24 @@ class PhotoUploadController extends Controller
             return $settings ? $this->photosOpen($settings) : false;
         });
         if (! $settingsOpen) {
-            return redirect(route('home', absolute: false).'#photos')->with('photo_status', 'closed');
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Przesyłanie zdjęć i filmów jest teraz zamknięte.'], 409);
+            }
+
+            return redirect(route('home', absolute: false) . '#photos')->with('photo_status', 'closed');
         }
+
+        $request->merge([
+            'guest_name' => is_string($request->input('guest_name')) ? trim($request->input('guest_name')) ?: null : $request->input('guest_name'),
+        ]);
 
         $request->validate([
             'guest_name' => ['nullable', 'string', 'max:100'],
-            'photos' => ['required', 'array', 'min:1', 'max:'.self::MAX_FILES],
-            'photos.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm', 'mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,application/octet-stream', 'max:256000'],
+            'photos' => ['required', 'array', 'min:1', 'max:' . self::MAX_FILES],
+            'photos.*' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,mov,webm', 'mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm', 'max:256000'],
         ], [
             'photos.required' => 'Wybierz co najmniej jedno zdjęcie lub film.',
-            'photos.max' => 'Możesz przesłać maksymalnie '.self::MAX_FILES.' plików naraz.',
+            'photos.max' => 'Możesz przesłać maksymalnie ' . self::MAX_FILES . ' plików naraz.',
             'photos.*.file' => 'To nie jest prawidłowy plik.',
             'photos.*.uploaded' => 'Serwer odrzucił plik przed jego przetworzeniem. Spróbuj mniejszego filmu lub skontaktuj się z administratorem, aby zwiększyć limit przesyłania.',
             'photos.*.mimes' => 'Dozwolone są zdjęcia JPG, PNG, WebP oraz filmy MP4, MOV i WebM.',
@@ -48,7 +56,7 @@ class PhotoUploadController extends Controller
         ]);
 
         $files = $request->file('photos', []);
-        $batchSize = array_sum(array_map(static fn ($file) => $file->getSize(), $files));
+        $batchSize = array_sum(array_map(static fn($file) => $file->getSize(), $files));
         if ($batchSize > self::MAX_BATCH_BYTES) {
             throw ValidationException::withMessages([
                 'photos' => 'Łączny rozmiar zdjęć i filmów nie może przekraczać 500 MB.',
@@ -56,6 +64,24 @@ class PhotoUploadController extends Controller
         }
 
         foreach ($files as $file) {
+            $extension = strtolower($file->getClientOriginalExtension());
+            $serverMimeType = $file->getMimeType();
+            $extensionMimeTypes = [
+                'jpg' => ['image/jpeg'],
+                'jpeg' => ['image/jpeg'],
+                'png' => ['image/png'],
+                'webp' => ['image/webp'],
+                'mp4' => ['video/mp4'],
+                'mov' => ['video/quicktime'],
+                'webm' => ['video/webm'],
+            ];
+
+            if (! isset($extensionMimeTypes[$extension]) || ! in_array($serverMimeType, $extensionMimeTypes[$extension], true)) {
+                throw ValidationException::withMessages([
+                    'photos' => 'Typ pliku nie zgadza się z dozwolonym formatem zdjęcia lub filmu.',
+                ]);
+            }
+
             $mediaType = PhotoUpload::mediaType($file->getClientOriginalName());
             $limit = $mediaType === 'video' ? self::MAX_VIDEO_BYTES : self::MAX_IMAGE_BYTES;
 
@@ -116,14 +142,27 @@ class PhotoUploadController extends Controller
 
             report($exception);
 
-            return redirect(route('home', absolute: false).'#photos')->withErrors([
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Nie udało się zapisać wszystkich zdjęć i filmów. Spróbuj ponownie.',
+                ], 500);
+            }
+
+            return redirect(route('home', absolute: false) . '#photos')->withErrors([
                 'photos' => 'Nie udało się zapisać wszystkich zdjęć i filmów. Spróbuj ponownie.',
             ]);
         }
 
         $count = count($files);
 
-        return redirect(route('home', absolute: false).'#photos')->with('photo_status', 'saved')->with('photo_count', $count);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => "Dziękujemy! Przesłano {$count} plików ze zdjęciami i filmami.",
+                'count' => $count,
+            ]);
+        }
+
+        return redirect(route('home', absolute: false) . '#photos')->with('photo_status', 'saved')->with('photo_count', $count);
     }
 
     private function photosOpen(WeddingSettings $settings): bool

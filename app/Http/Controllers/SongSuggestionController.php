@@ -13,6 +13,13 @@ class SongSuggestionController extends Controller
 {
     public function store(Request $request)
     {
+        $request->merge([
+            'title' => is_string($request->input('title')) ? trim($request->input('title')) : $request->input('title'),
+            'artist' => is_string($request->input('artist')) ? trim($request->input('artist')) : $request->input('artist'),
+            'guest_name' => is_string($request->input('guest_name')) ? trim($request->input('guest_name')) ?: null : $request->input('guest_name'),
+            'comment' => is_string($request->input('comment')) ? trim($request->input('comment')) ?: null : $request->input('comment'),
+        ]);
+
         $validator = Validator::make($request->all(), [
             'title' => ['required', 'string', 'max:255'],
             'artist' => ['required', 'string', 'max:255'],
@@ -47,12 +54,30 @@ class SongSuggestionController extends Controller
         });
 
         if ($result === 'not_ready') {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Strona wesela nie jest jeszcze skonfigurowana.'], 503);
+            }
+
             return redirect()->route('setup.create');
         }
         if ($result === 'invalid') {
-            return redirect(route('home', absolute: false).'#songs')->withErrors($validator, 'songs')->withInput();
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Sprawdź zaznaczone pola i spróbuj ponownie.',
+                    'errors' => $validator->errors()->toArray(),
+                ], 422);
+            }
+
+            return redirect(route('home', absolute: false) . '#songs')->withErrors($validator, 'songs')->withInput();
+        }
+        if ($result === 'closed' && $request->expectsJson()) {
+            return response()->json(['message' => 'Przyjmowanie propozycji piosenek zostało zakończone.'], 409);
         }
 
-        return redirect(route('home', absolute: false).'#songs')->with('song_status', $result);
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Dziękujemy! Twoja propozycja trafiła do nas.']);
+        }
+
+        return redirect(route('home', absolute: false) . '#songs')->with('song_status', $result);
     }
 }
