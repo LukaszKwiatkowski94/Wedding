@@ -24,9 +24,9 @@
         <a href="{{ route('admin.games.index') }}">{{ $metrics['games'] - $metrics['games_published'] }} oczekujących</a>
     </article>
     <article class="cms-kpi">
-        <p>Zdjęcia</p>
+        <p>Zdjęcia i filmy</p>
         <strong>{{ $metrics['photos'] }}</strong>
-        <a href="{{ route('admin.photos.index') }}">Przejdź do zdjęć</a>
+        <a href="{{ route('admin.photos.index') }}">Przejdź do plików</a>
     </article>
     <article class="cms-kpi">
         <p>Data wesela</p>
@@ -53,7 +53,7 @@
                 <dd>{{ \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $gameDeadline, config('wedding.timezone'))->locale('pl')->translatedFormat('j F Y') }}</dd>
             </div>
             <div>
-                <dt>Zdjęcia</dt>
+                <dt>Zdjęcia i filmy</dt>
                 <dd>{{ $photoOpen && $photoClose ? \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $photoOpen, config('wedding.timezone'))->locale('pl')->translatedFormat('j F Y').' – '.\Carbon\CarbonImmutable::createFromFormat('Y-m-d', $photoClose, config('wedding.timezone'))->locale('pl')->translatedFormat('j F Y') : 'Nieustalone' }}</dd>
             </div>
         </dl>
@@ -112,7 +112,7 @@
             @endforelse
         </div>
         <div>
-            <h3>Zdjęcia</h3>
+            <h3>Zdjęcia i filmy</h3>
             @forelse ($recentPhotos as $photo)
             <a class="cms-activity" href="{{ route('admin.photos.preview', $photo->id) }}" target="_blank" rel="noopener noreferrer"><strong>{{ $photo->original_name }}</strong><span>{{ $photo->guest_name ?: 'Autor niepodany' }}</span></a>
             @empty

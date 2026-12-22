@@ -20,7 +20,7 @@
         <p class="cms-nav-label">Goście</p>
         <a href="{{ route('admin.songs.index') }}" class="{{ request()->routeIs('admin.songs.*') ? 'is-active' : '' }}">Piosenki</a>
         <a href="{{ route('admin.games.index') }}" class="{{ request()->routeIs('admin.games.*') ? 'is-active' : '' }}">Zabawy</a>
-        <a href="{{ route('admin.photos.index') }}" class="{{ request()->routeIs('admin.photos.*') ? 'is-active' : '' }}">Zdjęcia</a>
+        <a href="{{ route('admin.photos.index') }}" class="{{ request()->routeIs('admin.photos.*') ? 'is-active' : '' }}">Zdjęcia i filmy</a>
     </nav>
     <form class="cms-logout" action="{{ route('logout') }}" method="post">@csrf<button type="submit">Wyloguj</button></form>
 </aside>

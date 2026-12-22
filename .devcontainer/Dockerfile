@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/devcontainers/php:1-8.3-bookworm
 
+COPY .devcontainer/php-upload-limits.ini /usr/local/etc/php/conf.d/99-wedding-uploads.ini
+
 RUN rm -f /etc/apt/sources.list.d/yarn.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends libzip-dev unzip \

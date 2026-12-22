@@ -8,7 +8,7 @@
     <form method="post" action="{{ route('admin.photos.destroy', $photo->id) }}">
         @csrf
         @method('DELETE')
-        <button type="submit">Usuń zdjęcie</button>
+        <button type="submit">Usuń plik</button>
     </form>
     <a class="admin-home" href="{{ route('admin.photos.index') }}">Anuluj</a>
 </div>

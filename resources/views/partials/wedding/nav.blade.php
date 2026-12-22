@@ -4,7 +4,7 @@
     <div class="site-nav-links" id="site-nav-links">
         <a href="#details">Szczegóły</a>
         <a href="#schedule">Harmonogram</a>
-        <a href="#photos">Zdjęcia</a>
+        <a href="#photos">Zdjęcia i filmy</a>
         <a href="#songs">Piosenki</a>
         <a href="#games">Zabawy</a>
         <a href="#menu">Menu</a>

@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/faq/{item}/delete', [AdminFaqController::class, 'confirmDelete'])->whereNumber('item')->name('admin.faq.delete');
     Route::delete('/admin/faq/{item}', [AdminFaqController::class, 'destroy'])->whereNumber('item')->name('admin.faq.destroy');
     Route::get('/admin/photos', [AdminPhotoController::class, 'index'])->name('admin.photos.index');
+    Route::get('/admin/photos/download-all', [AdminPhotoController::class, 'downloadAll'])->name('admin.photos.download-all');
     Route::get('/admin/photos/{photo}/preview', [AdminPhotoController::class, 'preview'])->whereNumber('photo')->name('admin.photos.preview');
     Route::get('/admin/photos/{photo}/download', [AdminPhotoController::class, 'download'])->whereNumber('photo')->name('admin.photos.download');
     Route::get('/admin/photos/{photo}/delete', [AdminPhotoController::class, 'confirmDelete'])->whereNumber('photo')->name('admin.photos.delete');

@@ -76,11 +76,70 @@ class PhotoUploadTest extends TestCase
         $this->configureWedding();
         $this->travelTo(now()->parse('2027-06-27 12:00:00 Europe/Warsaw'));
 
-        $this->from('/')->post('/photos', [
+        $this->from('/')->followingRedirects()->post('/photos', [
             'photos' => [UploadedFile::fake()->create('dokument.pdf', 100, 'application/pdf')],
-        ])->assertRedirect('/')->assertSessionHasErrors('photos.0');
+        ])->assertOk()->assertSee('Dozwolone są zdjęcia JPG, PNG, WebP oraz filmy MP4, MOV i WebM.');
 
         $this->assertDatabaseCount('photos', 0);
+    }
+
+    public function test_php_upload_size_error_shows_an_actionable_message(): void
+    {
+        Storage::fake('wedding-photos');
+        $this->configureWedding();
+        $this->travelTo(now()->parse('2027-06-27 12:00:00 Europe/Warsaw'));
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'video-upload-');
+        file_put_contents($tempPath, '');
+        $file = new UploadedFile($tempPath, 'film.mp4', 'video/mp4', UPLOAD_ERR_INI_SIZE, true);
+
+        try {
+            $this->from('/')->followingRedirects()->post('/photos', ['photos' => [$file]])
+                ->assertOk()
+                ->assertSee('Serwer odrzucił plik przed jego przetworzeniem')
+                ->assertDontSee('The photos.0 failed to upload.');
+        } finally {
+            @unlink($tempPath);
+        }
+
+        $this->assertDatabaseCount('photos', 0);
+    }
+
+    public function test_upload_accepts_video_and_mixed_media_batch(): void
+    {
+        Storage::fake('wedding-photos');
+        $settings = $this->configureWedding();
+        $this->travelTo(now()->parse('2027-06-27 12:00:00 Europe/Warsaw'));
+
+        $this->post('/photos', [
+            'guest_name' => 'Gość',
+            'photos' => [
+                UploadedFile::fake()->create('zdjecie.jpg', 100, 'image/jpeg'),
+                UploadedFile::fake()->create('film.mp4', 100, 'video/mp4'),
+                UploadedFile::fake()->create('film.mov', 100, 'video/quicktime'),
+                UploadedFile::fake()->create('film.webm', 100, 'video/webm'),
+            ],
+        ])->assertRedirect('/#photos')->assertSessionHas('photo_status', 'saved');
+
+        $this->assertDatabaseCount('photos', 4);
+        $this->assertDatabaseHas('photos', ['media_type' => 'image', 'original_name' => 'zdjecie.jpg']);
+        $this->assertDatabaseHas('photos', ['media_type' => 'video', 'original_name' => 'film.mp4']);
+        $this->assertDatabaseHas('photos', ['media_type' => 'video', 'original_name' => 'film.mov']);
+        $this->assertDatabaseHas('photos', ['media_type' => 'video', 'original_name' => 'film.webm']);
+
+        $admin = $this->admin($settings);
+        $this->actingAs($admin)->get('/admin/photos?type=video')
+            ->assertOk()
+            ->assertSee('film.mp4')
+            ->assertSee('film.mov')
+            ->assertSee('film.webm')
+            ->assertDontSee('zdjecie.jpg');
+
+        $admin = $this->admin($settings);
+        $this->actingAs($admin)->get('/admin/photos?type=video')
+            ->assertOk()
+            ->assertSee('film.mp4')
+            ->assertDontSee('zdjecie.jpg');
     }
 
     public function test_upload_limit_rejects_more_than_twenty_files(): void
@@ -115,9 +174,10 @@ class PhotoUploadTest extends TestCase
         $this->get('/admin/photos')->assertRedirect('/login');
 
         $admin = $this->admin($settings);
-        $this->actingAs($admin)->get('/admin/photos')->assertOk()->assertSee('zdjecie.jpg');
+        $this->actingAs($admin)->get('/admin/photos')->assertOk()->assertSee('zdjecie.jpg')->assertSee('Pobierz wszystko (ZIP)');
         $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/preview')->assertOk();
         $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/download')->assertOk();
+        $this->actingAs($admin)->get('/admin/photos/download-all')->assertOk();
         $this->actingAs($admin)->get('/admin/photos/'.$photo->id.'/delete')->assertOk()->assertSee('zdjecie.jpg');
         $this->actingAs($admin)->delete('/admin/photos/'.$photo->id)->assertRedirect('/admin/photos');
 
@@ -146,7 +206,7 @@ class PhotoUploadTest extends TestCase
         $settings = $this->configureWedding();
 
         $this->travelTo(now()->parse('2027-06-25 12:00:00 Europe/Warsaw'));
-        $this->get('/')->assertSee('Nasi goście widzą wesele z wielu perspektyw')->assertSee('Przesyłanie będzie dostępne od')->assertDontSee('name="photos[]"', false);
+        $this->get('/')->assertSee('Nasi goście widzą wesele z wielu perspektyw')->assertSee('Przesyłanie zdjęć i filmów będzie dostępne od')->assertDontSee('name="photos[]"', false);
 
         $this->travelTo(now()->parse('2027-06-27 12:00:00 Europe/Warsaw'));
         $this->get('/')->assertSee('Nasi goście widzą wesele z wielu perspektyw')->assertSee('name="photos[]"', false);
@@ -161,6 +221,6 @@ class PhotoUploadTest extends TestCase
         $settings = $this->configureWedding();
         $settings->update(['photos_open_on' => null, 'photos_close_on' => null]);
 
-        $this->get('/')->assertSee('Termin przesyłania zdjęć nie został jeszcze ustawiony')->assertDontSee('name="photos[]"', false);
+        $this->get('/')->assertSee('Termin przesyłania zdjęć i filmów nie został jeszcze ustawiony')->assertDontSee('name="photos[]"', false);
     }
 }

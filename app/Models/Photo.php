@@ -12,6 +12,7 @@ class Photo extends Model
         'storage_key',
         'mime_type',
         'size_bytes',
+        'media_type',
         'guest_name',
     ];
 

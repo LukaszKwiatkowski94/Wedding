@@ -33,16 +33,19 @@ Formularz pozwala podać tytuł piosenki i wykonawcę oraz opcjonalnie imię i d
 
 Termin zamknięcia ustawia administrator. Do tego momentu formularz jest widoczny, a odnośnik w menu zielony. Po zamknięciu formularz zastępuje informacja o zakończeniu zgłoszeń i podziękowanie, a odnośnik w menu staje się szary. Termin jest sprawdzany na serwerze także przy wysyłaniu formularza. Zgłoszenia mogą się powtarzać.
 
-### Zdjęcia
+### Zdjęcia i filmy
 
 Pliki są przesyłane na serwer aplikacji do prywatnego storage i są dostępne administratorowi w panelu do podglądu, pobrania i usunięcia. Publiczna galeria nie jest tworzona. Administrator ustawia w ustawieniach pierwszy i ostatni dzień przesyłania; oba dni są włączone.
 
+Przed datą i godziną wesela zapisaną w ustawieniach sekcja pokazuje aparat oraz informację, że przesyłanie zdjęć i filmów będzie dostępne od dnia wesela. Przycisk w menu jest szary.
 
-Przed datą i godziną wesela zapisaną w ustawieniach sekcja pokazuje aparat oraz informację, że galeria i przesyłanie zdjęć będą dostępne od dnia wesela. Przycisk w menu jest szary.
+Od ustawionego momentu przesyłanie włącza się automatycznie, a przycisk staje się zielony. Goście mogą wybrać jednocześnie zdjęcia JPG, PNG i WebP oraz filmy MP4, MOV i WebM, obejrzeć podgląd przed wysłaniem, opcjonalnie podać imię autora i otrzymać potwierdzenie. Maksymalnie można przesłać 20 plików o łącznym rozmiarze 500 MB; zdjęcie może mieć maksymalnie 10 MB, a film 250 MB.
 
-Od ustawionego momentu przesyłanie włącza się automatycznie, a przycisk staje się zielony. Goście będą mogli wybrać wiele zdjęć, obejrzeć podgląd przed wysłaniem, opcjonalnie podać imię autora, obserwować postęp i otrzymać potwierdzenie. Nie będą potrzebowali konta Microsoft.
+W panelu administratora dostępne są osobne widoki zdjęć i filmów oraz przycisk pobierania wszystkich zapisanych plików jako jedno archiwum ZIP. MOV może mieć ograniczony podgląd w przeglądarce, ale pozostaje dostępny do pobrania bez transkodowania.
 
-Planowana jest integracja z OneDrive przez backend albo zapis we własnym backendzie. Sposób uwierzytelniania OneDrive, ewentualne wyświetlanie galerii i termin zakończenia przesyłania pozostają do ustalenia. Niezależnie od wybranej integracji należy zapewnić walidację i limity plików, obsługę błędów oraz ochronę przed nadużyciami. Sekrety integracji pozostają po stronie serwera.
+Do tworzenia ZIP wymagane jest rozszerzenie PHP `zip`. Nie istnieje publiczna galeria ani publiczny URL do przesłanych plików. Istniejące i nowe pliki pozostają w prywatnym katalogu `storage/app/wedding-photos` i wymagają regularnego backupu.
+
+Przesyłanie filmów wymaga limitów serwera wyższych niż limit aplikacji. Dev-container ustawia `upload_max_filesize=260M`, `post_max_size=600M`, `max_file_uploads=20`, `max_input_time=600` i `max_execution_time=600`. Przy uruchomionym wcześniej dev-containerze zrestartuj usługę, aby nowe limity zaczęły działać. Produkcyjnie PHP-FPM powinien mieć te same wartości (wspiera je `public/.user.ini`), a Nginx co najmniej `client_max_body_size 600M` oraz `client_body_timeout` i `fastcgi_read_timeout` około 600 s. Przy wdrożeniu tej wersji wykonaj `php artisan migrate --force`; migracja `2026_12_22_000012_add_media_type_to_photos_table` dodaje pole używane do filtrowania filmów w panelu.
 
 ### Timeline znajomości
 
