@@ -22,6 +22,8 @@ class PhotoUploadController extends Controller
 
     private const MAX_BATCH_BYTES = 500 * 1024 * 1024;
 
+    private const MAX_TOTAL_STORAGE_BYTES = 10 * 1024 * 1024 * 1024;
+
     public function store(Request $request)
     {
         $settingsOpen = DB::transaction(function () {
@@ -112,6 +114,14 @@ class PhotoUploadController extends Controller
                     ]);
                 }
 
+                $batchSize = array_sum(array_map(static fn($file) => $file->getSize(), $files));
+                $existingSize = (int) Photo::query()->sum('size_bytes');
+                if ($existingSize + $batchSize > self::MAX_TOTAL_STORAGE_BYTES) {
+                    throw ValidationException::withMessages([
+                        'photos' => 'Osiągnięto limit 10 GB miejsca dla zdjęć i filmów.',
+                    ]);
+                }
+
                 foreach ($files as $file) {
                     $key = PhotoUpload::storageKey($file->getClientOriginalName());
                     $stored = Storage::disk(PhotoUpload::disk())->putFileAs(
@@ -135,6 +145,24 @@ class PhotoUploadController extends Controller
                     ]);
                 }
             });
+        } catch (ValidationException $exception) {
+            foreach ($storedKeys as $key) {
+                Storage::disk(PhotoUpload::disk())->delete($key);
+            }
+
+            $message = $exception->errors()['photos'][0] ?? 'Termin przesyłania zdjęć został zamknięty.';
+            $status = str_contains($message, 'zamknięty') ? 409 : 422;
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $message,
+                    'errors' => $exception->errors(),
+                ], $status);
+            }
+
+            return redirect(route('home', absolute: false) . '#photos')->withErrors([
+                'photos' => $message,
+            ]);
         } catch (\Throwable $exception) {
             foreach ($storedKeys as $key) {
                 Storage::disk(PhotoUpload::disk())->delete($key);

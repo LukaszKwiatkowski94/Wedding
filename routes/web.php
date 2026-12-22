@@ -23,7 +23,7 @@ Route::post('/photos', [PhotoUploadController::class, 'store'])->middleware('thr
 Route::get('/setup', [SetupController::class, 'create'])->name('setup.create');
 Route::post('/setup', [SetupController::class, 'store'])->middleware('throttle:5,1')->name('setup.store');
 Route::get('/login', [SessionController::class, 'create'])->name('login');
-Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:login')->name('login.store');
 Route::middleware('auth')->group(function () {
     Route::get('/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard.index');
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
