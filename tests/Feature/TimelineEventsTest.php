@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\TimelineEvent;
 use App\Models\User;
 use App\Models\WeddingSettings;
+use Database\Seeders\TimelineSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -48,17 +49,17 @@ class TimelineEventsTest extends TestCase
         $this->assertDatabaseHas('timeline_events', ['title' => 'Pierwsza randka', 'description' => null]);
 
         $event = TimelineEvent::query()->firstOrFail();
-        $this->actingAs($admin)->put('/admin/timeline/'.$event->id, [
+        $this->actingAs($admin)->put('/admin/timeline/' . $event->id, [
             'event_date' => '2027-03-02',
             'title' => 'Druga randka',
             'description' => 'Kawiarnia',
         ])->assertRedirect('/admin/timeline');
         $this->assertDatabaseHas('timeline_events', ['id' => $event->id, 'title' => 'Druga randka', 'description' => 'Kawiarnia']);
 
-        $this->actingAs($admin)->get('/admin/timeline/'.$event->id.'/delete')->assertOk()->assertSee('Druga randka');
+        $this->actingAs($admin)->get('/admin/timeline/' . $event->id . '/delete')->assertOk()->assertSee('Druga randka');
         $this->assertDatabaseHas('timeline_events', ['id' => $event->id]);
 
-        $this->actingAs($admin)->delete('/admin/timeline/'.$event->id)->assertRedirect('/admin/timeline');
+        $this->actingAs($admin)->delete('/admin/timeline/' . $event->id)->assertRedirect('/admin/timeline');
         $this->assertDatabaseMissing('timeline_events', ['id' => $event->id]);
     }
 
@@ -70,16 +71,16 @@ class TimelineEventsTest extends TestCase
 
         $this->get('/admin/timeline')->assertRedirect('/login');
         $this->post('/admin/timeline', ['event_date' => '2027-03-01', 'title' => 'X'])->assertRedirect('/login');
-        $this->delete('/admin/timeline/'.$event->id)->assertRedirect('/login');
+        $this->delete('/admin/timeline/' . $event->id)->assertRedirect('/login');
 
         $other = User::factory()->create();
         $this->actingAs($other)->get('/admin/timeline')->assertForbidden();
         $this->actingAs($other)->get('/admin/timeline/create')->assertForbidden();
         $this->actingAs($other)->post('/admin/timeline', ['event_date' => '2027-03-01', 'title' => 'X'])->assertForbidden();
-        $this->actingAs($other)->get('/admin/timeline/'.$event->id.'/edit')->assertForbidden();
-        $this->actingAs($other)->put('/admin/timeline/'.$event->id, ['event_date' => '2027-03-02', 'title' => 'Zmiana'])->assertForbidden();
-        $this->actingAs($other)->get('/admin/timeline/'.$event->id.'/delete')->assertForbidden();
-        $this->actingAs($other)->delete('/admin/timeline/'.$event->id)->assertForbidden();
+        $this->actingAs($other)->get('/admin/timeline/' . $event->id . '/edit')->assertForbidden();
+        $this->actingAs($other)->put('/admin/timeline/' . $event->id, ['event_date' => '2027-03-02', 'title' => 'Zmiana'])->assertForbidden();
+        $this->actingAs($other)->get('/admin/timeline/' . $event->id . '/delete')->assertForbidden();
+        $this->actingAs($other)->delete('/admin/timeline/' . $event->id)->assertForbidden();
 
         $this->assertDatabaseHas('timeline_events', ['id' => $event->id, 'title' => 'Tajne wydarzenie']);
     }
@@ -150,12 +151,24 @@ class TimelineEventsTest extends TestCase
         $this->get('/')->assertSee('datetime="2027-06-27"', false)->assertDontSee('datetime="2027-06-26"', false);
     }
 
+    public function test_timeline_seeder_is_idempotent_and_adds_four_events(): void
+    {
+        (new TimelineSeeder())->run();
+        (new TimelineSeeder())->run();
+
+        $this->assertDatabaseCount('timeline_events', 4);
+        $this->assertDatabaseHas('timeline_events', ['title' => 'Pierwsza randka']);
+        $this->assertDatabaseHas('timeline_events', ['title' => 'Pierwsza wspólna podróż']);
+        $this->assertDatabaseHas('timeline_events', ['title' => 'Pierwsze wspólne mieszkanie']);
+        $this->assertDatabaseHas('timeline_events', ['title' => 'Zaręczyny']);
+    }
+
     public function test_admin_list_is_paginated(): void
     {
         $this->withoutVite();
         $admin = $this->admin($this->configureWedding());
         for ($i = 1; $i <= 26; $i++) {
-            TimelineEvent::create(['event_date' => '2027-01-01', 'title' => 'Wydarzenie '.$i]);
+            TimelineEvent::create(['event_date' => '2027-01-01', 'title' => 'Wydarzenie ' . $i]);
         }
 
         $this->actingAs($admin)->get('/admin/timeline')->assertOk()->assertSee('Strona 1 z 2');

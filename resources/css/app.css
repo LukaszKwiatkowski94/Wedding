@@ -1298,8 +1298,7 @@ footer a {
 .timeline {
     --timeline-gap: 24px;
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(var(--timeline-count), minmax(0, 1fr));
+    display: flex;
     gap: var(--timeline-gap);
     margin: 0;
     padding: 16px 0 0;
@@ -1319,6 +1318,7 @@ footer a {
 
 .timeline-item {
     position: relative;
+    flex: 1 1 0;
     min-width: 0;
     padding-top: 32px;
 }
@@ -1959,6 +1959,7 @@ footer a {
 
 @media (max-width: 900px) {
     .timeline {
+        display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: 24px;
         border-left: 2px solid #aebfb4;
